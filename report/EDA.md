@@ -267,7 +267,13 @@ Bảng: [`results/tables/crosstab_cgpa_depression.csv`](../results/tables/crosst
 
 **② Nhóm lớn nhất / nhỏ nhất.** Lớn nhất: **3.50 – 4.00 = 48 (47.52%)**. Nhỏ nhất: **2.00 – 2.49 = 2 (1.98%)**.
 
-**③ Khác biệt về tỷ lệ Depression.** Có khác biệt mô tả rõ nhất trong các biến nhân khẩu: 2.50–2.99 (75.0%) vs 3.50–4.00 (27.1%) ⇒ **RR ≈ 2.77**. χ²(4) = 9.00, p ≈ 0.061, Cramér's V = 0.30 — **sát ngưỡng 0.05 nhưng chưa đạt**, và quan trọng hơn: **giả định của kiểm định χ² bị vi phạm** (ô nhỏ nhất có expected count = 0.69 < 1, chỉ 6/101 quan sát nằm dưới CGPA 3.00). Vì vậy **không thể khẳng định** có liên hệ; nếu muốn kiểm định chặt chẽ nên dùng **Fisher's exact test** trên bảng gộp (dưới 3.00 vs từ 3.00 trở lên).
+**③ Khác biệt về tỷ lệ Depression.** Có khác biệt mô tả rõ nhất trong các biến nhân khẩu: 2.50–2.99 (75.0%) vs 3.50–4.00 (27.1%) ⇒ **RR ≈ 2.77**. χ²(4) = 9.00, p ≈ 0.061, Cramér's V = 0.30 — **sát ngưỡng 0.05 nhưng chưa đạt**, và quan trọng hơn: **giả định của kiểm định χ² bị vi phạm** (ô nhỏ nhất có expected count = 0.69 < 1, chỉ 6/101 quan sát nằm dưới CGPA 3.00).
+
+> **Cập nhật (kiểm định không dựa vào giả định χ²):** đã bổ sung **Monte Carlo permutation test**
+> (10.000 hoán vị) — xem `notebooks/06_statistical_analysis.ipynb` và
+> `results/tables/association_tests.csv`. Kết quả **p = 0.051**, tức vẫn **sát ngưỡng nhưng
+> chưa vượt qua 0.05**. Kết luận "chưa đủ căn cứ khẳng định có liên hệ" vì vậy **giữ nguyên**,
+> nay được củng cố bằng hai kiểm định độc lập (χ² tiệm cận p = 0.061; Monte Carlo p = 0.051).
 
 **④ Hàm ý cho mô hình của Member 3.** Đây là biến có **tín hiệu mô tả mạnh nhất trong 6 feature chính**, nhưng cũng là biến **dễ gây ảo giác nhất**: 3 nhóm dưới CGPA 3.00 chỉ có 10 quan sát, one-hot sẽ tạo 3 cột gần như hằng số. Khuyến nghị: (a) encode **ordinal** theo 5 mức; hoặc (b) gộp thành 3 mức có căn cứ (`< 3.00`: 10 người; `3.00–3.49`: 43; `3.50–4.00`: 48) — việc gộp này có cơ sở thống kê rõ ràng (cỡ nhóm) và phải thực hiện **bên trong Pipeline**; (c) chạy thêm mô hình **chỉ với CGPA** để xem biến này tự nó giải thích được bao nhiêu, tránh nhầm lẫn với các biến khác. Không được viết "CGPA thấp gây trầm cảm" — chỉ được viết "trong mẫu, nhóm CGPA 2.50–2.99 có tỷ lệ tự khai trầm cảm cao hơn".
 
@@ -418,6 +424,13 @@ Kiểm định χ² Pearson (không hiệu chỉnh liên tục), Cramér's V, v�
 
 Tỷ số nguy cơ quan sát (RR) đáng chú ý: Married vs Not **4.47**; CGPA 2.50–2.99 vs 3.50–4.00 **2.77**; Anxiety Yes vs No **2.09**; Panic Yes vs No **1.95**; Female vs Male **1.68**; year 3 vs year 4 **3.33** (dựa trên 1 ca ở year 4 → không đáng tin).
 
+> **Bổ sung — kiểm định phù hợp cỡ mẫu nhỏ:** xem `notebooks/06_statistical_analysis.ipynb`,
+> `results/tables/association_tests.csv`, `results/tables/age_normality_mwu.csv`,
+> `results/tables/table1_baseline_characteristics.csv`. Tóm tắt: Fisher exact xác nhận
+> `Marital status` (p < 0.001, V = 0.60) và `Treatment` (p = 0.001, V = 0.35); Monte Carlo χ²
+> cho `CGPA` p = 0.051 (biên); Shapiro–Wilk cho thấy `Age` không phân bố chuẩn (p < 0.001)
+> nên Mann–Whitney U (p = 0.569) là kiểm định đúng và không cho thấy khác biệt.
+
 ### 7.2 Bảng ánh xạ biểu đồ ↔ mục báo cáo
 
 | Tệp | Nội dung | Mục |
@@ -432,7 +445,16 @@ Tỷ số nguy cơ quan sát (RR) đáng chú ý: Married vs Not **4.47**; CGPA 
 | `11_marital_vs_depression.png` | Hôn nhân × nhãn | §3.4 |
 | `12_age_vs_depression.png` | Boxplot + Violin tuổi theo nhãn | §3.5 |
 | `13_comorbid_heatmaps.png` | Heatmap Anxiety & Panic | §4 |
+| `14_cramers_v_heatmap.png` | Ma trận Cramér's V toàn bộ biến (bổ sung) | §7.1 |
+| `15_treatment_vs_depression.png` | `Treatment` × nhãn (bổ sung) | §7.1 |
+| `16_course_long_tail.png` | Đuôi dài `Course` + so sánh `min_frequency=5` | §2.4 |
+| `17_marital_yes_breakdown.png` | Phân rã 16 ca `Marital = Yes` theo tuổi/năm/gới tính | §3.4 |
 
 ### 7.3 Bảng số liệu đã xuất
 
 `course_top10_frequency.csv`, `crosstab_gender_depression.csv`, `crosstab_year_depression.csv`, `crosstab_cgpa_depression.csv`, `crosstab_marital_depression.csv`, `crosstab_depression_anxiety.csv`, `crosstab_depression_panic_attack.csv` — tất cả trong [`results/tables/`](../results/tables).
+
+Bổ sung (sinh bởi `notebooks/06_statistical_analysis.ipynb`): `table1_baseline_characteristics.csv`,
+`association_tests.csv`, `age_normality_mwu.csv`, `age_vs_categorical.csv`, `cramers_v_matrix.csv`,
+`crosstab_depression_treatment.csv`, `duplicate_feature_groups.csv`,
+`course_normalization_log.csv`, `course_long_tail.csv`.

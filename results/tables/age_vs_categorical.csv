@@ -1,0 +1,5 @@
+variable,n_groups,statistic,p_value,test
+Your current year of Study,4,5.936252836436333,0.11475318948007343,Kruskal-Wallis
+Marital status,2,1.360553580968965,0.24344156422750013,Kruskal-Wallis
+Choose your gender,2,0.004298525689147439,0.947725633761592,Kruskal-Wallis
+What is your CGPA?,5,0.6547099869791594,0.9567943909559382,Kruskal-Wallis

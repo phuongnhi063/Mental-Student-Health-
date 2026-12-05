@@ -66,6 +66,77 @@ assert len(NUMERIC_COLUMNS) + len(CATEGORICAL_COLUMNS) == len(FEATURE_COLUMNS), 
 COURSE_COLUMN: str = [c for c in FEATURE_COLUMNS if "course" in c.lower()][0]
 MIN_FREQUENCY_COURSE: int = 5
 
+# ---------------------------------------------------------------------------
+# Thứ tự tự nhiên (ordinal) cho Year & CGPA — dùng ở S4
+# ---------------------------------------------------------------------------
+YEAR_COLUMN: str = "Your current year of Study"
+CGPA_COLUMN: str = "What is your CGPA?"
+
+YEAR_ORDER: list[str] = ["year 1", "year 2", "year 3", "year 4"]
+CGPA_ORDER: list[str] = [
+    "0 - 1.99",
+    "2.00 - 2.49",
+    "2.50 - 2.99",
+    "3.00 - 3.49",
+    "3.50 - 4.00",
+]
+
+# ---------------------------------------------------------------------------
+# Chuẩn hóa Course có kiểm chứng (S5)
+# ---------------------------------------------------------------------------
+# CHỈ gộp các biến thể viết hoa/thường và các lỗi viết tắt/chính tả HIỂN NHIÊN.
+# KHÔNG gộp các mã ngành khác nhau (KOE, KIRKHS, KENMS, MHSC, ...) vì chưa có
+# từ điển ngành chính thức để xác minh.
+COURSE_NORMALIZATION_MAP: dict[str, str] = {
+    # --- Biến thể viết hoa/thường của cùng một chuỗi ---
+    "KIRKHS": "KIRKHS",
+    "Kirkhs": "KIRKHS",
+    "KOE": "KOE",
+    "Koe": "KOE",
+    "koe": "KOE",
+    "BENL": "BENL",
+    "Benl": "BENL",
+    "Psychology": "Psychology",
+    "psychology": "Psychology",
+    "Islamic Education": "Islamic Education",
+    "Islamic education": "Islamic Education",
+    "Pendidikan Islam": "Pendidikan Islam",
+    "Pendidikan islam": "Pendidikan Islam",
+    # --- Viết tắt / chính tả hiển nhiên của cùng một ngành ---
+    "Engineering": "Engineering",
+    "Engine": "Engineering",   # cắt cụt của "Engineering"
+    "engin": "Engineering",    # lỗi chính tả của "Engineering"
+    "Laws": "Laws",
+    "Law": "Laws",             # số ít của cùng ngành Luật
+    # --- Sửa lỗi chính tả (không gộp nhóm, chỉ đổi tên) ---
+    "Mathemathics": "Mathematics",
+    "Econs": "Economics",
+}
+
+#: Giải trình cho từng nhóm gộp — dùng để sinh log chuẩn hóa.
+COURSE_NORMALIZATION_REASONS: dict[str, str] = {
+    "Engineering": "Gộp biến thể viết hoa/thường + viết tắt 'Engine' + lỗi chính tả 'engin'",
+    "KIRKHS": "Gộp biến thể viết hoa/thường 'Kirkhs'",
+    "KOE": "Gộp biến thể viết hoa/thường 'Koe', 'koe'",
+    "BENL": "Gộp biến thể viết hoa/thường 'Benl'",
+    "Psychology": "Gộp biến thể viết hoa/thường 'psychology'",
+    "Islamic Education": "Gộp biến thể viết hoa/thường 'Islamic education'",
+    "Pendidikan Islam": "Gộp biến thể viết hoa/thường 'Pendidikan islam'",
+    "Laws": "Gộp 'Law' (số ít) và 'Laws' (số nhiều) — cùng ngành Luật",
+    "Mathematics": "Sửa lỗi chính tả 'Mathemathics'",
+    "Economics": "Sửa lỗi viết tắt 'Econs'",
+}
+
+# ---------------------------------------------------------------------------
+# Threshold tuning (S6) — phục vụ RQ3
+# ---------------------------------------------------------------------------
+#: Chỉ số dùng để chọn ngưỡng trên inner-CV của tập train.
+THRESHOLD_OBJECTIVE: str = "f2"  # tối đa F2 (ưu tiên Recall lớp Yes)
+#: Lưới ngưỡng khảo sát.
+THRESHOLD_GRID: list[float] = [i / 100 for i in range(5, 96, 1)]
+#: Mức Recall mục tiêu cố định (báo cáo bổ sung) — None để bỏ qua.
+RECALL_TARGETS: list[float] = [0.70, 0.80]
+
 # Cột bị loại khỏi mô hình chính
 EXCLUDED_COLUMNS: list[str] = [
     "Timestamp",
@@ -116,4 +187,7 @@ EXPERIMENT_IDS: list[str] = [
     "S1b_course_min_freq5",
     "S2_class_weight_balanced",
     "S3_plus_anxiety_panic",
+    "S4_ordinal_year_cgpa",
+    "S5_course_normalized",
+    "S6_threshold_tuning",
 ]

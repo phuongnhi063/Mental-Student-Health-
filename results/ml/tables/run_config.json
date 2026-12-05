@@ -1,13 +1,13 @@
 {
-  "run_timestamp": "2026-11-23T02:16:38+0700",
-  "python_version": "3.14.0",
+  "run_timestamp": "2026-11-25T11:20:13+0700",
+  "python_version": "3.14.6",
   "package_versions": {
-    "pandas": "3.0.5",
-    "numpy": "2.5.3",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
     "scikit-learn": "1.9.1",
     "matplotlib": "3.11.2"
   },
-  "commit_hash": "8614447399050f83305b6e03e0441b772ba1f18f",
+  "commit_hash": "e2f5310d39f13db4e70120f5622457d3fd5ebf13",
   "SEED": 42,
   "N_SPLITS": 5,
   "INNER_SPLITS": 3,
@@ -155,13 +155,7 @@
     }
   },
   "experiments_run": [
-    "E0_main",
-    "S1a_drop_course",
-    "S1b_course_min_freq5",
-    "S2_class_weight_balanced",
-    "E1_nested",
-    "E2_repeated",
-    "S3_plus_anxiety_panic"
+    "E0_main"
   ],
   "metric_definitions": {
     "positive_label": 1,

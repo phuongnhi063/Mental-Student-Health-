@@ -1,0 +1,10 @@
+,Choose your gender,Your current year of Study,What is your CGPA?,Marital status,Age,Do you have Depression?,Do you have Anxiety?,Do you have Panic attack?,Did you seek any specialist for a treatment?
+Choose your gender,1.0,0.236,0.233,0.069,0.201,0.143,0.06,0.024,0.052
+Your current year of Study,0.236,1.0,0.168,0.338,0.258,0.157,0.075,0.154,0.093
+What is your CGPA?,0.233,0.168,1.0,0.216,0.165,0.298,0.187,0.27,0.416
+Marital status,0.069,0.338,0.216,1.0,0.201,0.596,0.093,0.276,0.35
+Age,0.201,0.258,0.165,0.201,1.0,0.196,0.274,0.224,0.106
+Do you have Depression?,0.143,0.157,0.298,0.596,0.196,1.0,0.274,0.247,0.345
+Do you have Anxiety?,0.06,0.075,0.187,0.093,0.274,0.274,1.0,0.084,0.087
+Do you have Panic attack?,0.024,0.154,0.27,0.276,0.224,0.247,0.084,1.0,0.182
+Did you seek any specialist for a treatment?,0.052,0.093,0.416,0.35,0.106,0.345,0.087,0.182,1.0

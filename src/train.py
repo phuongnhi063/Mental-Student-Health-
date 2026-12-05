@@ -44,11 +44,14 @@ from config import (
     N_REPEATS,
     N_SPLITS,
     POSITIVE_LABEL,
+    RECALL_TARGETS,
     REPO_ROOT,
     RESULTS_DIR,
     SEED,
     TABLES_DIR,
     TARGET_COLUMN,
+    THRESHOLD_GRID,
+    THRESHOLD_OBJECTIVE,
 )
 from evaluation import compute_fold_metrics, get_scores, summarize, paired_differences
 from pipelines import PARAM_GRIDS, get_models
@@ -428,7 +431,154 @@ def run_repeated_cv(
 
 
 # ---------------------------------------------------------------------------
-# 6. Ghi run_config.json
+# 7. Threshold tuning (S6) — phục vụ RQ3
+# ---------------------------------------------------------------------------
+
+def run_threshold_tuning(
+    X: pd.DataFrame,
+    y: pd.Series,
+    folds: list[tuple],
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Chọn ngưỡng quyết định trên inner-CV của train fold (không rò rỉ).
+
+    Với mỗi (mô hình, outer fold):
+
+    1. Chạy ``StratifiedKFold(INNER_SPLITS)`` **bên trong** train fold để thu
+       điểm số out-of-fold nội bộ.
+    2. Chọn ngưỡng tối đa ``THRESHOLD_OBJECTIVE`` (mặc định F2 — ưu tiên Recall
+       lớp Yes) trên điểm số nội bộ đó.
+    3. Fit lại trên toàn bộ train fold và áp ngưỡng lên outer test fold.
+    4. So sánh với ngưỡng mặc định 0.5 và với các mức Recall mục tiêu.
+
+    Ngưỡng **không** bao giờ được chọn trên dữ liệu test, nên kết quả là ước
+    lượng không rò rỉ của chiến lược "ưu tiên Recall".
+
+    Args:
+        X: Đặc trưng.
+        y: Nhãn.
+        folds: Outer folds (dùng chung với E0).
+
+    Returns:
+        (metrics_per_fold_df, summary_df, chosen_thresholds_df)
+    """
+    from report_figures import threshold_metrics_table
+
+    X = X.reset_index(drop=True)
+    y = y.reset_index(drop=True)
+    base_models = get_models()
+    inner_cv = StratifiedKFold(
+        n_splits=INNER_SPLITS, shuffle=True, random_state=SEED
+    )
+    thresholds = np.asarray(THRESHOLD_GRID, dtype=float)
+
+    rows: list[dict] = []
+    chosen_rows: list[dict] = []
+
+    for model_name in ["LogisticRegression", "SVM", "DecisionTree", "RandomForest"]:
+        print(f"  [S6] Mô hình: {model_name}")
+        for fold_idx, (train_idx, test_idx) in enumerate(folds):
+            X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+            y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+
+            # 1) Điểm số out-of-fold nội bộ trên train fold
+            inner_scores = np.zeros(len(train_idx), dtype=float)
+            for in_tr, in_va in inner_cv.split(X_train, y_train):
+                pipe = clone(base_models[model_name])
+                pipe.fit(X_train.iloc[in_tr], y_train.iloc[in_tr])
+                inner_scores[in_va] = get_scores(pipe, X_train.iloc[in_va])
+
+            inner_table = threshold_metrics_table(
+                y_train.to_numpy(), inner_scores, thresholds
+            )
+
+            # 2) Ngưỡng tối ưu theo objective
+            best_row = inner_table.loc[inner_table[THRESHOLD_OBJECTIVE].idxmax()]
+            tuned_threshold = float(best_row["threshold"])
+
+            # 3) Ngưỡng cho các mức Recall mục tiêu (ngưỡng CAO NHẤT còn đạt mức Recall)
+            recall_thresholds: dict[float, float] = {}
+            for target in RECALL_TARGETS:
+                feasible = inner_table[inner_table["recall"] >= target]
+                recall_thresholds[target] = (
+                    float(feasible["threshold"].max())
+                    if len(feasible) else float(inner_table["threshold"].min())
+                )
+
+            # 4) Fit trên toàn bộ train fold, đánh giá trên outer test
+            pipe = clone(base_models[model_name])
+            pipe.fit(X_train, y_train)
+            test_scores = get_scores(pipe, X_test)
+
+            strategies = [("fixed_0.5", 0.5), (f"tuned_{THRESHOLD_OBJECTIVE}", tuned_threshold)]
+            for target in RECALL_TARGETS:
+                strategies.append((f"recall>={target:.2f}", recall_thresholds[target]))
+
+            for strategy, thr in strategies:
+                y_pred = (test_scores >= thr).astype(int)
+                metrics = compute_fold_metrics(y_test.to_numpy(), y_pred, test_scores)
+                metrics.update({
+                    "model": model_name,
+                    "fold": fold_idx,
+                    "strategy": strategy,
+                    "threshold": thr,
+                })
+                rows.append(metrics)
+
+            chosen_rows.append({
+                "model": model_name,
+                "fold": fold_idx,
+                f"tuned_{THRESHOLD_OBJECTIVE}": tuned_threshold,
+                "inner_f2_at_tuned": float(best_row["f2"]),
+                "inner_precision_at_tuned": float(best_row["precision"]),
+                "inner_recall_at_tuned": float(best_row["recall"]),
+                **{f"threshold_recall_ge_{t:.2f}": v for t, v in recall_thresholds.items()},
+            })
+
+    metrics_df = pd.DataFrame(rows)
+    # F2 (β = 2, ưu tiên Recall) tính từ precision/recall của từng fold
+    beta2 = 4.0
+    prec = metrics_df["precision_yes"].astype(float)
+    rec = metrics_df["recall_yes"].astype(float)
+    metrics_df["f2_yes"] = np.where(
+        (beta2 * prec + rec) > 0,
+        (1 + beta2) * prec * rec / (beta2 * prec + rec),
+        0.0,
+    )
+    order = ["model", "fold", "strategy", "threshold", "n_test", "n_pos",
+             "tp", "fp", "fn", "tn", "accuracy", "precision_yes", "recall_yes",
+             "f1_yes", "f2_yes", "roc_auc", "pr_auc"]
+    metrics_df = metrics_df[[c for c in order if c in metrics_df.columns]]
+
+    # Tổng hợp mean/std theo (model, strategy)
+    summary_rows = []
+    metric_cols = ["accuracy", "precision_yes", "recall_yes", "f1_yes", "f2_yes", "roc_auc", "pr_auc"]
+    for (model, strategy), group in metrics_df.groupby(["model", "strategy"]):
+        row = {"model": model, "strategy": strategy,
+               "threshold_mean": group["threshold"].mean()}
+        for col in metric_cols:
+            row[f"{col}_mean"] = group[col].mean()
+            row[f"{col}_std"] = group[col].std(ddof=1) if len(group) > 1 else 0.0
+        row["n_folds"] = len(group)
+        summary_rows.append(row)
+    summary_df = pd.DataFrame(summary_rows)
+    strategy_order = {"fixed_0.5": 0, f"tuned_{THRESHOLD_OBJECTIVE}": 1}
+    summary_df["_ord"] = summary_df["strategy"].map(
+        lambda s: strategy_order.get(s, 2)
+    )
+    summary_df = summary_df.sort_values(["model", "_ord"]).drop(columns="_ord")
+
+    chosen_df = pd.DataFrame(chosen_rows)
+
+    metrics_df.to_csv(TABLES_DIR / "metrics_threshold_tuning.csv", index=False, encoding="utf-8")
+    summary_df.to_csv(TABLES_DIR / "metrics_threshold_summary.csv", index=False, encoding="utf-8")
+    chosen_df.to_csv(TABLES_DIR / "threshold_chosen.csv", index=False, encoding="utf-8")
+    print("  → Đã lưu metrics_threshold_tuning.csv, metrics_threshold_summary.csv, threshold_chosen.csv")
+
+    return metrics_df, summary_df, chosen_df
+
+
+# ---------------------------------------------------------------------------
+# 8. Ghi run_config.json
 # ---------------------------------------------------------------------------
 
 def write_run_config(experiments_run: list[str]) -> None:
@@ -523,7 +673,7 @@ def main() -> None:
         nargs="+",
         default=["e0"],
         help=(
-            "Danh sách thí nghiệm cần chạy: e0 e1 e2 s1 s2 s3 hoặc all. "
+            "Danh sách thí nghiệm cần chạy: e0 e1 e2 s1 s2 s3 s4 s5 s6 hoặc all. "
             "Mặc định: e0."
         ),
     )
@@ -536,6 +686,9 @@ def main() -> None:
         "s1": ["S1a_drop_course", "S1b_course_min_freq5"],
         "s2": ["S2_class_weight_balanced"],
         "s3": ["S3_plus_anxiety_panic"],
+        "s4": ["S4_ordinal_year_cgpa"],
+        "s5": ["S5_course_normalized"],
+        "s6": ["S6_threshold_tuning"],
         "all": EXPERIMENT_IDS,
     }
 
@@ -637,6 +790,34 @@ def main() -> None:
         all_metrics.append(m_df)
         experiments_done.append("S3_plus_anxiety_panic")
         print(f"  S3 xong trong {time.time() - t0:.1f}s")
+
+    # S4: Ordinal encoding cho Year & CGPA
+    if "S4_ordinal_year_cgpa" in exps_to_run:
+        print("\n--- S4: OrdinalEncoder cho Year & CGPA ---")
+        t0 = time.time()
+        models_s4 = get_models(ordinal=True)
+        m_df, _ = run_cv_experiment("S4_ordinal_year_cgpa", models_s4, X, y, folds)
+        all_metrics.append(m_df)
+        experiments_done.append("S4_ordinal_year_cgpa")
+        print(f"  S4 xong trong {time.time() - t0:.1f}s")
+
+    # S5: Chuẩn hóa Course có kiểm chứng
+    if "S5_course_normalized" in exps_to_run:
+        print("\n--- S5: Course chuẩn hóa theo từ điển có kiểm chứng ---")
+        t0 = time.time()
+        models_s5 = get_models(course_mode="normalized")
+        m_df, _ = run_cv_experiment("S5_course_normalized", models_s5, X, y, folds)
+        all_metrics.append(m_df)
+        experiments_done.append("S5_course_normalized")
+        print(f"  S5 xong trong {time.time() - t0:.1f}s")
+
+    # S6: Threshold tuning (không ghi vào metrics_per_fold)
+    if "S6_threshold_tuning" in exps_to_run:
+        print("\n--- S6: Threshold tuning (ưu tiên Recall lớp Yes) ---")
+        t0 = time.time()
+        run_threshold_tuning(X, y, folds)
+        experiments_done.append("S6_threshold_tuning")
+        print(f"  S6 xong trong {time.time() - t0:.1f}s")
 
     # Tổng hợp metrics_summary và paired_differences
     metrics_path = TABLES_DIR / "metrics_per_fold.csv"

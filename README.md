@@ -14,6 +14,10 @@ data/
 └── processed/student_mental_health_cleaned.csv
 src/
 ├── preprocessing.py    # TV1 — làm sạch dữ liệu (KHÔNG SỬA)
+├── stats_analysis.py   # TV1 — Table 1, Fisher/Monte Carlo, Cramér's V
+├── report_figures.py   # TV1 — hình bổ sung cho báo cáo (dpi=300)
+├── inference.py        # TV1 — hàm dự đoán mẫu + miễn trừ trách nhiệm
+├── run_all.py          # TV1 — chạy end-to-end + kiểm tra tái lập
 ├── config.py           # TV3 — hằng số, đường dẫn, tên mô hình
 ├── pipelines.py        # TV3 — preprocessor và pipeline các mô hình
 ├── evaluation.py       # TV3 — metric, hình, helper error analysis
@@ -23,10 +27,14 @@ notebooks/
 ├── 02_eda.ipynb                # TV1
 ├── 03_pipeline_leakage_check.ipynb   # TV3 — kiểm tra chống rò rỉ
 ├── 04_model_comparison.ipynb         # TV3 — bảng và hình so sánh
-└── 05_error_analysis.ipynb           # TV3 — phân tích sai số
-results/ml/
-├── tables/   # CSV kết quả (do train.py sinh ra)
-└── figures/  # Hình (9 hình PNG)
+├── 05_error_analysis.ipynb           # TV3 — phân tích sai số
+└── 06_statistical_analysis.ipynb     # TV1 — thống kê bổ sung & hình minh họa
+results/
+├── figures/  # 14 hình EDA + thống kê (TV1)
+├── tables/   # Bảng thống kê EDA (TV1)
+└── ml/
+    ├── tables/   # CSV kết quả (do train.py sinh ra)
+    └── figures/  # Hình (11 hình PNG)
 report/
 ├── EDA.md                      # TV1
 └── experimental_results.md     # TV3
@@ -55,7 +63,7 @@ Trên Windows: `set PYTHONUTF8=1` trước khi chạy.
 # Chỉ chạy kết quả chính (E0)
 python src/train.py --experiments e0
 
-# Chạy tất cả thí nghiệm (E0, E1, E2, S1a, S1b, S2, S3)
+# Chạy tất cả thí nghiệm (E0, E1, E2, S1a, S1b, S2, S3, S4, S5, S6)
 python src/train.py --experiments all
 
 # Chạy từng nhóm tùy chọn
@@ -70,6 +78,20 @@ python src/train.py --experiments e0 e1 s1 s2
 | `s1` | S1a + S1b | Phân tích độ nhạy cho cột Course |
 | `s2` | S2_class_weight_balanced | class_weight='balanced' |
 | `s3` | S3_plus_anxiety_panic | +Anxiety +Panic (phụ, khác khung chính) |
+| `s4` | S4_ordinal_year_cgpa | `OrdinalEncoder` cho Year/CGPA thay one-hot |
+| `s5` | S5_course_normalized | Course chuẩn hóa theo từ điển có kiểm chứng |
+| `s6` | S6_threshold_tuning | Ngưỡng chọn trên inner-CV (F2, Recall≥0.70/0.80) |
+
+### Chạy end-to-end (TV1)
+
+```bash
+python src/run_all.py          # tiền xử lý → E0 → kiểm tra tái lập → dự đoán mẫu
+python src/run_all.py --full   # chạy toàn bộ thí nghiệm
+python src/inference.py        # chỉ demo dự đoán một hồ sơ
+```
+
+`run_all.py` xác nhận file gốc không bị sửa (SHA-256), so sánh lại E0 với CSV đã lưu
+(bit-for-bit) và in kết quả dự đoán mẫu kèm cảnh báo miễn trừ trách nhiệm học thuật.
 
 ### Thứ tự chạy đầy đủ
 
@@ -85,6 +107,9 @@ python -m nbconvert --to notebook --execute --inplace notebooks/04_model_compari
 
 # 4. Phân tích sai số
 python -m nbconvert --to notebook --execute --inplace notebooks/05_error_analysis.ipynb
+
+# 5. Thống kê bổ sung (Table 1, Fisher, Cramér's V) + hình minh họa
+python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_analysis.ipynb
 ```
 
 ### Kết quả nằm ở đâu
@@ -97,7 +122,16 @@ python -m nbconvert --to notebook --execute --inplace notebooks/05_error_analysi
 | `results/ml/tables/best_params.csv` | Tham số tốt nhất (E1) |
 | `results/ml/tables/metrics_repeated.csv` | Kết quả E2 (250 dòng) |
 | `results/ml/tables/paired_differences.csv` | So sánh cặp mô hình |
+| `results/ml/tables/metrics_threshold_tuning.csv` | S6 — metric theo từng ngưỡng × fold |
+| `results/ml/tables/metrics_threshold_summary.csv` | S6 — tổng hợp theo chiến lược ngưỡng |
+| `results/ml/tables/threshold_chosen.csv` | S6 — ngưỡng chọn trên inner-CV mỗi fold |
+| `results/ml/tables/threshold_curves_lr_svm.csv` | Đường cong Precision/Recall/F1/F2 theo ngưỡng |
 | `results/ml/tables/run_config.json` | Cấu hình chạy, phiên bản thư viện |
+
+Bảng thống kê TV1 (`results/tables/`): `table1_baseline_characteristics.csv`,
+`association_tests.csv`, `age_normality_mwu.csv`, `cramers_v_matrix.csv`,
+`crosstab_depression_treatment.csv`, `duplicate_feature_groups.csv`,
+`course_normalization_log.csv`, `course_long_tail.csv`.
 | `results/ml/figures/01_*.png` … `09_*.png` | 9 hình PNG |
 | `report/experimental_results.md` | Báo cáo thực nghiệm đầy đủ |
 

@@ -1,0 +1,13 @@
+raw_value,normalized_value,count,changed,reason
+Engine,Engineering,2,True,Gộp biến thể viết hoa/thường + viết tắt 'Engine' + lỗi chính tả 'engin'
+psychology,Psychology,2,True,Gộp biến thể viết hoa/thường 'psychology'
+Islamic education,Islamic Education,1,True,Gộp biến thể viết hoa/thường 'Islamic education'
+Mathemathics,Mathematics,1,True,Sửa lỗi chính tả 'Mathemathics'
+Pendidikan islam,Pendidikan Islam,1,True,Gộp biến thể viết hoa/thường 'Pendidikan islam'
+Law,Laws,1,True,Gộp 'Law' (số ít) và 'Laws' (số nhiều) — cùng ngành Luật
+koe,KOE,1,True,"Gộp biến thể viết hoa/thường 'Koe', 'koe'"
+Kirkhs,KIRKHS,1,True,Gộp biến thể viết hoa/thường 'Kirkhs'
+Benl,BENL,1,True,Gộp biến thể viết hoa/thường 'Benl'
+engin,Engineering,1,True,Gộp biến thể viết hoa/thường + viết tắt 'Engine' + lỗi chính tả 'engin'
+Econs,Economics,1,True,Sửa lỗi viết tắt 'Econs'
+Koe,KOE,1,True,"Gộp biến thể viết hoa/thường 'Koe', 'koe'"
