@@ -3,8 +3,8 @@
 **Workspace:** `Mental-Student-Health-` (repo `peony063120/Mental-Student-Health-`)
 **Đề tài:** Student Depression Self-report Prediction Using Classical Machine Learning
 
-> Ghi chú: Nhật ký gồm đầy đủ 9 mục AI-001 → AI-009 (AI-001: notebook 01; AI-002 → AI-008: các lượt
-> làm việc tiếp theo; AI-009: lượt tổng hợp chính nhật ký này). Mốc thời gian lấy từ lịch sử hội thoại
+> Ghi chú: Nhật ký gồm đầy đủ 12 mục AI-001 → AI-012 (AI-001: notebook 01; AI-002 → AI-008: các lượt
+> làm việc tiếp theo; AI-009: lượt tổng hợp nhật ký; AI-010 → AI-012: rà soát tổng thể, bổ sung ablation S7 và hoàn thiện tài liệu). Mốc thời gian lấy từ lịch sử hội thoại
 > (giờ +07:00), đối chiếu với `git log --date=iso`; số liệu/hình/bảng lấy từ repo thực tế, không bịa đặt.
 
 ---
@@ -395,3 +395,76 @@
 - **Trung thực về mốc thời gian**: AI-002 → AI-007 lấy đúng `current_datetime` từng tin nhắn; AI-008 không có mốc giờ trong tin nhắn nên ghi theo commit `045e311` (07/12/2026 13:50:16 +0700) thay vì bịa giờ.
 - **Trung thực về model**: AI-001 → AI-004 dùng DeepSeek-V4 Pro; từ AI-005 trở đi là DeepSeek-V4 Flash Vision Exp (theo thông báo chuyển model).
 - **Trung thực về nội dung**: giữ nguyên văn prompt (kể cả placeholder `[DÁN … VÀO ĐÂY]`), ghi rõ từng lỗi đã sửa (lỗi trục `col_pct` và seaborn warning ở AI-004; lỗi "mean_diff > std_diff", "Recall 43–54%" ở AI-006 → sửa ở AI-007/AI-008); mọi metric (F1 0.666, MWU U=1214.5, V=0.60, hash `C0D1300D…`) đều lấy từ repo thực tế, không bịa đặt.
+
+---
+
+## AI-010 — Rà soát tổng thể project (kiểm tra cấu trúc, tái lập và rò rỉ dữ liệu)
+
+**Mã tương tác:** AI-010
+
+**Thời gian:** 07/12/2026 (+07:00)
+
+**Công cụ AI:** Claude (claude.ai) — Claude Sonnet 5.5
+
+**Mục đích:** Rà soát toàn bộ repository `Mental-Student-Health-` về cấu trúc thư mục, tính tái lập, kiểm soát rò rỉ dữ liệu và tính nhất quán giữa `README.md`, báo cáo và kết quả thực nghiệm.
+
+**Thành viên phụ trách (TV):** TV1 — Hoàng Phương Nhi.
+
+**Prompt đầy đủ:**
+
+> Rà soát toàn bộ repository `Mental-Student-Health-` (cấu trúc thư mục, tính tái lập, kiểm soát rò rỉ dữ liệu, và tính nhất quán giữa README, báo cáo và kết quả thực nghiệm).
+
+**Phản hồi đầy đủ:**
+
+- **Kiểm tra chạy thực tế:** Chạy `python src/run_all.py` hoàn tất trong khoảng 6 giây; tái lập `E0` khớp 25/25 dòng (`model × fold`), hàm demo dự đoán hoạt động bình thường.
+- **Điểm đạt yêu cầu:** Loại `Anxiety`, `Panic attack`, `Treatment`, `Timestamp` khỏi đặc trưng chính; imputer/scaler/encoder nằm trong `Pipeline`; có `Dummy` baseline, Nested CV (`E1`), Repeated CV (`E2`), phân tích độ nhạy `S1–S6`; kiểm tra SHA-256 dữ liệu gốc; có cảnh báo đạo đức trong `README.md` và `inference.py`.
+- **Các điểm cần khắc phục:** (1) `README.md` ghi Python ≥ 3.10 nhưng `requirements.txt` yêu cầu `numpy ≥ 2.5` (cần Python ≥ 3.12); (2) `README.md` ghi 15 bảng CSV trong khi `results/tables/` có 16 file; (3) `README.md` thiếu `report/final_report.md`, `tools/`, `ai_log/`; (4) file `src/__pycache__/preprocessing.cpython-314.pyc` bị commit dù `.gitignore` có `__pycache__/`; (5) chạy lại làm 5 file kết quả đổi toàn bộ dòng do khác kiểu xuống dòng CRLF/LF; (6) `README.md` mới nêu `E0`, cần nêu thêm `E1` (Nested CV: LR F1 = 0.626 so với 0.666 ở `E0`); (7) cần giải thích lý do `DecisionTree` và `RandomForest` có metric giống nhau ở `E0`.
+
+---
+
+## AI-011 — Khắc phục các điểm rà soát và chạy thí nghiệm ablation `Marital status` (S7)
+
+**Mã tương tác:** AI-011
+
+**Thời gian:** 07/12/2026 (+07:00)
+
+**Công cụ AI:** Claude (claude.ai) — Claude Sonnet 5.5
+
+**Mục đích:** Thực hiện toàn bộ các chỉnh sửa đã đề xuất ở AI-010, kiểm chứng nguyên nhân `DecisionTree = RandomForest` ở `E0`, và bổ sung thí nghiệm ablation bỏ `Marital status` (`S7`) theo khuyến nghị của `EDA.md`.
+
+**Thành viên phụ trách (TV):** TV1 — Hoàng Phương Nhi.
+
+**Prompt đầy đủ:**
+
+> Thực hiện toàn bộ các chỉnh sửa đã đề xuất ở lượt rà soát AI-010: xác minh yêu cầu phiên bản Python, giải thích nguyên nhân chỉ số DecisionTree và RandomForest trùng nhau ở E0, bổ sung thí nghiệm ablation loại bỏ biến Marital status (S7), và cập nhật đồng bộ README cùng các báo cáo.
+
+**Phản hồi đầy đủ:**
+
+- **Xác minh yêu cầu Python:** `numpy 2.5.4` yêu cầu `Requires-Python >= 3.12`, `pandas 3.0.6` và `scikit-learn 1.9.1` yêu cầu `>= 3.11` → cập nhật `README.md` thành Python ≥ 3.12.
+- **Giải thích `DecisionTree = RandomForest` ở `E0`:** Dự đoán out-of-fold của hai mô hình trùng 100% — cả hai chỉ dự đoán `Yes` cho đúng 16 sinh viên có `Marital status = Yes` (16 TP, 0 FP), chỉ khác nhau ở điểm số xác suất (`ROC-AUC`, `PR-AUC`).
+- **Thí nghiệm ablation `S7` (`src/ablation_marital.py`):** Chạy 3 kịch bản (`A_all6`, `B_no_marital`, `C_no_marital_course`) trên cùng 5 fold của `E0` và Repeated CV 5×10. Kết quả 5-fold cho Logistic Regression (`F1(Yes)` / `ROC-AUC`): `0.666 / 0.806` (A) → `0.196 / 0.526` (B) → `0.207 / 0.562` (C). Repeated CV 5×10: LR `F1(Yes)` = `0.647` (A) → `0.232` (B) → `0.208` (C). Kết luận: khi bỏ `Marital status`, hiệu năng các mô hình rơi về mức gần ngẫu nhiên.
+- **Cập nhật tài liệu:** Thêm mục §8.4 (`S7`) và giải thích `DT = RF` vào `report/experimental_results.md`; cập nhật đồng bộ `report/theory_and_experimental_design.md`, `report/literature_review_methodology.md`, `README.md`, và sinh lại `report/final_report.md` bằng `tools/build_final_report.py`.
+- **Chuẩn hóa Git:** Bổ sung `.gitattributes` (`* text=auto eol=lf`), gỡ `.pyc` khỏi chỉ mục Git và xác nhận `run_all.py` tái lập PASS.
+
+---
+
+## AI-012 — Đóng gói script áp dụng chỉnh sửa và cập nhật nhật ký AI
+
+**Mã tương tác:** AI-012
+
+**Thời gian:** 07/12/2026 (+07:00)
+
+**Công cụ AI:** Claude (claude.ai) — Claude Sonnet 5.5
+
+**Mục đích:** Đóng gói toàn bộ các chỉnh sửa ở AI-011 thành script `apply_review_fixes.py` để áp dụng vào workspace và ghi nhận các lượt rà soát/chỉnh sửa vào nhật ký AI của TV1.
+
+**Thành viên phụ trách (TV):** TV1 — Hoàng Phương Nhi.
+
+**Prompt đầy đủ:**
+
+> Đóng gói các chỉnh sửa và thí nghiệm ablation S7 thành script tự động để áp dụng trực tiếp vào workspace, đồng thời cập nhật bổ sung các lượt tương tác vào nhật ký AI của TV1 (Hoàng Phương Nhi).
+
+**Phản hồi đầy đủ:**
+
+- **Tạo script tự động (`apply_review_fixes.py`):** Thiết kế script idempotent chạy tại thư mục gốc repo để tạo `src/ablation_marital.py`, `.gitattributes`, chạy ablation `S7`, vá `README.md` cùng 4 báo cáo với số liệu sinh trực tiếp từ CSV, chạy lại `tools/build_final_report.py`, gỡ `src/__pycache__` khỏi Git và cập nhật `ai_log/AI_log_HoangPhuongNhi.md`.
+- **Ghi chú trung thực:** Các mục AI-010 → AI-012 được ghi nhận theo ngày `07/12/2026` (không có mốc giờ chi tiết trong lịch sử hội thoại); công cụ sử dụng là Claude (`claude.ai`, Claude Sonnet 5.5), phân biệt với DeepSeek ở các mục AI-001 → AI-009.

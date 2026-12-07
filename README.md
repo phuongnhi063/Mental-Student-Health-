@@ -28,6 +28,7 @@
 │   ├── preprocessing.py    # TV1 — làm sạch dữ liệu & kiểm tra toàn vẹn
 │   ├── stats_analysis.py   # TV1 — Table 1, Fisher/Monte Carlo χ², Mann-Whitney U, Cramér's V
 │   ├── report_figures.py   # TV1 — sinh các biểu đồ thống kê bổ sung (dpi=300)
+│   ├── ablation_marital.py # S7 — ablation bỏ Marital status (± Course)
 │   ├── inference.py        # TV1 — hàm dự đoán mẫu kèm miễn trừ trách nhiệm học thuật
 │   ├── run_all.py          # TV1 — chạy end-to-end & kiểm tra tái lập
 │   ├── config.py           # TV3 — hằng số, đường dẫn, cấu hình thí nghiệm
@@ -43,7 +44,7 @@
 │   └── 06_statistical_analysis.ipynb     # TV1 — kiểm định thống kê bổ sung & hình minh họa
 ├── results/
 │   ├── figures/            # 14 hình PNG (EDA & thống kê dữ liệu)
-│   ├── tables/             # 15 bảng CSV (Table 1, crosstab, kiểm định, Cramér's V, ...)
+│   ├── tables/             # 16 bảng CSV (Table 1, crosstab, kiểm định, Cramér's V, ...)
 │   └── ml/
 │       ├── figures/        # 11 hình PNG (confusion matrix, ROC/PR, CV, cây DT, threshold, ...)
 │       └── tables/         # Bảng metric từng fold, mean ± std, OOF, paired diff, run_config.json
@@ -51,7 +52,11 @@
 │   ├── EDA.md                            # TV1 — báo cáo phân tích khám phá dữ liệu
 │   ├── literature_review_methodology.md  # TV2 — tổng quan tài liệu & phương pháp luận
 │   ├── theory_and_experimental_design.md # TV2 — cơ sở lý thuyết & thiết kế thực nghiệm
-│   └── experimental_results.md           # TV3 — báo cáo thực nghiệm, sai số & thống kê bổ sung
+│   ├── experimental_results.md           # TV3 — báo cáo thực nghiệm, sai số & thống kê bổ sung
+│   └── final_report.md                   # Báo cáo tổng hợp (sinh tự động từ 4 báo cáo trên)
+├── tools/
+│   └── build_final_report.py             # Ghép 4 báo cáo thành final_report.md
+├── ai_log/                               # Nhật ký sử dụng AI
 ├── dataset_info.md         # TV1 — tài liệu mô tả bộ dữ liệu (Data Dictionary)
 ├── requirements.txt        # Thư viện Python cần thiết
 └── LICENSE
@@ -61,7 +66,7 @@
 
 ## Cài đặt Môi trường
 
-Yêu cầu: **Python ≥ 3.10**, **scikit-learn ≥ 1.9.1** (sử dụng `sparse_output`, `min_frequency`).
+Yêu cầu: **Python ≥ 3.12** (do `numpy ≥ 2.5` yêu cầu Python 3.12 trở lên; `pandas ≥ 3.0` và `scikit-learn ≥ 1.9` yêu cầu ≥ 3.11), **scikit-learn ≥ 1.9.1** (sử dụng `sparse_output`, `min_frequency`).
 
 ```bash
 pip install -r requirements.txt
@@ -136,11 +141,19 @@ python -m nbconvert --to notebook --execute --inplace notebooks/05_error_analysi
 
 # 5. Thống kê bổ sung (Table 1, Fisher/Monte Carlo, Cramér's V) & hình cho báo cáo
 python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_analysis.ipynb
+
+# 6. Ablation S7 (bỏ Marital status / Course)
+python src/ablation_marital.py
+
+# 7. (Tuỳ chọn) Ghép lại báo cáo tổng hợp
+python tools/build_final_report.py
 ```
 
 ---
 
 ## Kết quả Chính (E0 — Stratified 5-Fold CV)
+
+> **Đọc kết quả này cùng phần "Phát hiện quan trọng" bên dưới:** gần như toàn bộ tín hiệu dự đoán đến từ biến `Marital status`.
 
 | Mô hình | F1(Yes) mean ± std | Recall(Yes) mean | ROC-AUC mean |
 |---|---:|---:|---:|
@@ -151,6 +164,27 @@ python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_a
 | `RandomForest` | 0.620 ± 0.117 | 0.457 | 0.726 |
 
 *(Nguồn: [`results/ml/tables/metrics_summary.csv`](results/ml/tables/metrics_summary.csv), seed = 42. Mọi mô hình ML đều vượt qua `Dummy` ở 5/5 fold, nhưng khác biệt giữa các mô hình ML nhỏ hơn độ lệch chuẩn giữa các fold nên chưa đủ bằng chứng để xếp hạng tuyệt đối.)*
+
+**E0 so với E1 (Nested CV, tuning không rò rỉ)** — E1 là ước lượng ít lạc quan hơn:
+
+| Mô hình | F1(Yes) E0 | F1(Yes) E1 | ROC-AUC E0 | ROC-AUC E1 |
+|---|---:|---:|---:|---:|
+| `LogisticRegression` | 0.666 | 0.626 | 0.806 | 0.817 |
+| `SVM` | 0.659 | 0.628 | 0.776 | 0.780 |
+| `RandomForest` | 0.620 | 0.620 | 0.726 | 0.756 |
+| `DecisionTree` | 0.620 | 0.600 | 0.760 | 0.697 |
+
+### Phát hiện quan trọng: ablation `Marital status` (S7)
+
+Cả 16 sinh viên có `Marital status = Yes` đều khai trầm cảm (16/16). `DecisionTree` và `RandomForest` có metric giống hệt nhau ở E0 vì cả hai chỉ đoán `Yes` cho đúng 16 ca này (16 TP, 0 FP). Khi bỏ biến này, hiệu năng rơi về mức gần ngẫu nhiên:
+
+| Kịch bản (5-fold, cùng folds với E0) | LR F1(Yes) | LR ROC-AUC |
+|---|---:|---:|
+| A — đủ 6 biến (≡ E0) | 0.666 | 0.806 |
+| B — bỏ `Marital status` | 0.196 | 0.526 |
+| C — bỏ `Marital status` + `Course` | 0.207 | 0.562 |
+
+Vì vậy kết quả E0 **không** chứng minh được rằng 6 biến cùng dự đoán được trầm cảm; cần xác minh ý nghĩa/mã hóa của biến này với nguồn dữ liệu gốc. Chạy lại bằng `python src/ablation_marital.py` (kết quả: `results/ml/tables/ablation_marital_*.csv`; chi tiết: `report/experimental_results.md` §8.4).
 
 ---
 
@@ -164,14 +198,15 @@ python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_a
 | [`report/EDA.md`](report/EDA.md) | TV1 | Quy trình làm sạch, phân bố biến, quan hệ đơn biến & giới hạn |
 | [`report/literature_review_methodology.md`](report/literature_review_methodology.md) | TV2 | Tổng quan 5 nghiên cứu liên quan, khoảng trống & so sánh phương pháp |
 | [`report/theory_and_experimental_design.md`](report/theory_and_experimental_design.md) | TV2 | Cơ sở lý thuyết thuật toán, CV phân tầng/Nested CV & thiết kế thí nghiệm |
-| [`report/experimental_results.md`](report/experimental_results.md) | TV3 & TV1 | Kết quả E0–E2, S1–S6, phân tích sai số, RQ1–RQ4 & thống kê bổ sung |
+| [`report/experimental_results.md`](report/experimental_results.md) | TV3 & TV1 | Kết quả E0–E2, S1–S7, phân tích sai số, RQ1–RQ4 & thống kê bổ sung |
+| [`report/final_report.md`](report/final_report.md) | Cả nhóm | Báo cáo tổng hợp, sinh bằng `python tools/build_final_report.py` |
 
 ### Bảng & Biểu đồ Kết quả
 
 | Vị trí | Nội dung |
 |---|---|
 | `results/figures/01_*.png` … `17_*.png` | 14 biểu đồ EDA & thống kê (`target`, `age`, `course`, crosstab, Cramér's V, `treatment`, `marital` breakdown) |
-| `results/tables/*.csv` | 15 bảng thống kê (`table1_baseline_characteristics.csv`, `association_tests.csv`, `age_normality_mwu.csv`, `cramers_v_matrix.csv`, `crosstab_*`, `duplicate_feature_groups.csv`, `course_normalization_log.csv`, `course_long_tail.csv`) |
+| `results/tables/*.csv` | 16 bảng thống kê (`table1_baseline_characteristics.csv`, `association_tests.csv`, `age_normality_mwu.csv`, `cramers_v_matrix.csv`, `crosstab_*`, `duplicate_feature_groups.csv`, `course_normalization_log.csv`, `course_long_tail.csv`) |
 | `results/ml/figures/01_*.png` … `11_*.png` | 11 biểu đồ đánh giá ML (confusion matrix, ROC/PR OOF, metric theo fold, E0 vs E1, repeated CV, sensitivity, error by group, permutation importance, LR coefficients, Decision Tree, threshold curves) |
 | [`results/ml/tables/metrics_per_fold.csv`](results/ml/tables/metrics_per_fold.csv) | Metric chi tiết từng mô hình × từng fold × từng thí nghiệm |
 | [`results/ml/tables/metrics_summary.csv`](results/ml/tables/metrics_summary.csv) | Tổng hợp `mean ± std` của tất cả thí nghiệm |

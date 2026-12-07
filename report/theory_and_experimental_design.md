@@ -114,7 +114,7 @@ Thực nghiệm được thiết kế gồm **10 thí nghiệm**: **3 thí nghi�
 
 > **Quy tắc:** Không bao giờ thay kết quả chính (E0) bằng một cấu hình phụ cho điểm cao hơn.
 >
-> **Phạm vi:** Thiết kế không gồm thí nghiệm ablation bỏ `Marital status` (EDA §3.4 có nêu khả năng này); biến được kiểm tra thông qua phân tích sai số bắt buộc ở mục 2.3b.
+> **Bổ sung (S7):** Sau thiết kế ban đầu, nhóm bổ sung thí nghiệm ablation bỏ `Marital status` (± `Course`) theo khuyến nghị của EDA §3.4, chạy bằng `src/ablation_marital.py` trên cùng 5 fold của E0; xem báo cáo thực nghiệm §8.4. Biến này vẫn được kiểm tra thêm qua phân tích sai số bắt buộc ở mục 2.3b.
 
 ---
 

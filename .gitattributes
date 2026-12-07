@@ -1,0 +1,4 @@
+# Chuẩn hóa kiểu xuống dòng giữa Windows/Linux để tránh diff ảo trên file kết quả
+* text=auto eol=lf
+*.png binary
+*.ipynb text eol=lf

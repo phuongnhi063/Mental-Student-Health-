@@ -37,7 +37,7 @@ Từ việc đối chiếu 5 tài liệu trên với đặc điểm thực tế 
  
 2.  **Loại bỏ rò rỉ khái niệm từ biến đồng diễn:** Khác với nghiên cứu 2 (dùng CGPA, Anxiety và Panic attack làm đặc trưng dự đoán trầm cảm), mô hình chính của nhóm chỉ sử dụng **6 đặc trưng nền tảng** (Choose your gender, Age, What is your course?, Your current year of Study, What is your CGPA?, Marital status). Hai biến Anxiety và Panic attack được tách riêng sang thí nghiệm phụ **S3** để đối chứng mức độ chồng lấn khái niệm.
  
-3.  **Đánh giá độ nhạy với biến phân mảnh và phân tích sai số với biến tách biệt mạnh:** Kết quả EDA cho thấy What is your course? có tới 48 giá trị (38 giá trị chỉ xuất hiện 1 lần) và Marital status = Yes tách hoàn hảo nhãn (16/16 ca đều là Yes). Nhóm thiết kế các thí nghiệm độ nhạy **S1a** (bỏ Course), **S1b** (min_frequency=5) và phân tích sai số bắt buộc trên Marital status thay vì chỉ báo cáo một con số tổng hợp. Lưu ý: S1a/S1b chỉ áp dụng cho Course; thực nghiệm chưa có kịch bản loại bỏ Marital status (ablation) như khuyến nghị của EDA.md; đây là hạn chế cần ghi nhận.
+3.  **Đánh giá độ nhạy với biến phân mảnh và phân tích sai số với biến tách biệt mạnh:** Kết quả EDA cho thấy What is your course? có tới 48 giá trị (38 giá trị chỉ xuất hiện 1 lần) và Marital status = Yes tách hoàn hảo nhãn (16/16 ca đều là Yes). Nhóm thiết kế các thí nghiệm độ nhạy **S1a** (bỏ Course), **S1b** (min_frequency=5) và phân tích sai số bắt buộc trên Marital status thay vì chỉ báo cáo một con số tổng hợp. Lưu ý: S1a/S1b chỉ áp dụng cho Course; kịch bản loại bỏ Marital status (ablation) theo khuyến nghị của EDA.md được bổ sung ở thí nghiệm S7 (xem báo cáo thực nghiệm §8.4): khi bỏ biến này, mọi mô hình rơi về mức gần ngẫu nhiên.
  
 4.  **Ưu tiên chỉ số phù hợp với lớp thiểu số:** Với tỷ lệ lớp Yes là 34.65% (~7 mẫu/fold trong 5-Fold CV), một bộ phân loại ngây thơ luôn đoán No (Dummy) vẫn đạt Accuracy 65.35%. Do đó nhóm sử dụng **F1(Yes)** và **Recall(Yes)** làm chỉ số trọng tâm thay vì chỉ dựa vào Accuracy.
  
@@ -197,8 +197,8 @@ trên inner-CV của riêng tập train rồi mới áp lên outer test, nên ư
 - Tối ưu ngưỡng quyết định cho RQ3: đã triển khai thành S6, nâng Recall(Yes) từ 0.543 lên
   0.657–0.714 khi ràng buộc Recall ≥ 0.70.
 
-- EDA yêu cầu ablation bỏ Marital status; thực nghiệm **vẫn chưa có** kịch bản này (S1a chỉ bỏ
-  Course), chỉ có phân tích sai số riêng cho biến đó. Đây là hạn chế còn lại.
+- EDA yêu cầu ablation bỏ Marital status: đã bổ sung thành S7 (`src/ablation_marital.py`). Kết quả cho thấy
+  gần như toàn bộ tín hiệu dự đoán đến từ biến này; vẫn cần xác minh ý nghĩa/mã hóa của biến với nguồn dữ liệu gốc.
  
 ## 5. Tài liệu tham khảo
  

@@ -117,7 +117,7 @@ Từ việc đối chiếu 5 tài liệu trên với đặc điểm thực tế 
  
 2.  **Loại bỏ rò rỉ khái niệm từ biến đồng diễn:** Khác với nghiên cứu 2 (dùng CGPA, Anxiety và Panic attack làm đặc trưng dự đoán trầm cảm), mô hình chính của nhóm chỉ sử dụng **6 đặc trưng nền tảng** (Choose your gender, Age, What is your course?, Your current year of Study, What is your CGPA?, Marital status). Hai biến Anxiety và Panic attack được tách riêng sang thí nghiệm phụ **S3** để đối chứng mức độ chồng lấn khái niệm.
  
-3.  **Đánh giá độ nhạy với biến phân mảnh và phân tích sai số với biến tách biệt mạnh:** Kết quả EDA cho thấy What is your course? có tới 48 giá trị (38 giá trị chỉ xuất hiện 1 lần) và Marital status = Yes tách hoàn hảo nhãn (16/16 ca đều là Yes). Nhóm thiết kế các thí nghiệm độ nhạy **S1a** (bỏ Course), **S1b** (min_frequency=5) và phân tích sai số bắt buộc trên Marital status thay vì chỉ báo cáo một con số tổng hợp. Lưu ý: S1a/S1b chỉ áp dụng cho Course; thực nghiệm chưa có kịch bản loại bỏ Marital status (ablation) như khuyến nghị của EDA.md; đây là hạn chế cần ghi nhận.
+3.  **Đánh giá độ nhạy với biến phân mảnh và phân tích sai số với biến tách biệt mạnh:** Kết quả EDA cho thấy What is your course? có tới 48 giá trị (38 giá trị chỉ xuất hiện 1 lần) và Marital status = Yes tách hoàn hảo nhãn (16/16 ca đều là Yes). Nhóm thiết kế các thí nghiệm độ nhạy **S1a** (bỏ Course), **S1b** (min_frequency=5) và phân tích sai số bắt buộc trên Marital status thay vì chỉ báo cáo một con số tổng hợp. Lưu ý: S1a/S1b chỉ áp dụng cho Course; kịch bản loại bỏ Marital status (ablation) theo khuyến nghị của EDA.md được bổ sung ở thí nghiệm S7 (xem báo cáo thực nghiệm §8.4): khi bỏ biến này, mọi mô hình rơi về mức gần ngẫu nhiên.
  
 4.  **Ưu tiên chỉ số phù hợp với lớp thiểu số:** Với tỷ lệ lớp Yes là 34.65% (~7 mẫu/fold trong 5-Fold CV), một bộ phân loại ngây thơ luôn đoán No (Dummy) vẫn đạt Accuracy 65.35%. Do đó nhóm sử dụng **F1(Yes)** và **Recall(Yes)** làm chỉ số trọng tâm thay vì chỉ dựa vào Accuracy.
 
@@ -708,8 +708,8 @@ trên inner-CV của riêng tập train rồi mới áp lên outer test, nên ư
 - Tối ưu ngưỡng quyết định cho RQ3: đã triển khai thành S6, nâng Recall(Yes) từ 0.543 lên
   0.657–0.714 khi ràng buộc Recall ≥ 0.70.
 
-- EDA yêu cầu ablation bỏ Marital status; thực nghiệm **vẫn chưa có** kịch bản này (S1a chỉ bỏ
-  Course), chỉ có phân tích sai số riêng cho biến đó. Đây là hạn chế còn lại.
+- EDA yêu cầu ablation bỏ Marital status: đã bổ sung thành S7 (`src/ablation_marital.py`). Kết quả cho thấy
+  gần như toàn bộ tín hiệu dự đoán đến từ biến này; vẫn cần xác minh ý nghĩa/mã hóa của biến với nguồn dữ liệu gốc.
 
 > *Nguồn: `report/theory_and_experimental_design.md` — số mục được giữ nguyên như tệp gốc.*
 
@@ -816,7 +816,7 @@ Thực nghiệm được thiết kế gồm **10 thí nghiệm**: **3 thí nghi�
 
 > **Quy tắc:** Không bao giờ thay kết quả chính (E0) bằng một cấu hình phụ cho điểm cao hơn.
 >
-> **Phạm vi:** Thiết kế không gồm thí nghiệm ablation bỏ `Marital status` (EDA §3.4 có nêu khả năng này); biến được kiểm tra thông qua phân tích sai số bắt buộc ở mục 2.3b.
+> **Bổ sung (S7):** Sau thiết kế ban đầu, nhóm bổ sung thí nghiệm ablation bỏ `Marital status` (± `Course`) theo khuyến nghị của EDA §3.4, chạy bằng `src/ablation_marital.py` trên cùng 5 fold của E0; xem báo cáo thực nghiệm §8.4. Biến này vẫn được kiểm tra thêm qua phân tích sai số bắt buộc ở mục 2.3b.
 
 ---
 
@@ -968,6 +968,8 @@ Ngoài ra báo cáo thêm hai chiến lược ngưỡng cố định theo mức 
 
 *(Nguồn: `results/ml/tables/metrics_summary.csv`)*
 
+> **Lưu ý về DecisionTree và RandomForest:** hai mô hình có accuracy, precision, recall và F1 giống hệt nhau vì dự đoán nhãn trùng 100% — cả hai chỉ đoán `Yes` cho đúng 16 sinh viên có `Marital status = Yes` (16 TP, 0 FP). Chúng chỉ khác nhau ở điểm số xác suất (ROC-AUC, PR-AUC). Xem S7 (§8.4).
+>
 > **Lưu ý về Dummy:** Precision và F1 của Dummy = 0 vì chiến lược "most_frequent" không bao giờ dự đoán Yes (`zero_division=0`). Accuracy ≈ 0.653 phản ánh tỷ lệ nhãn No trong mẫu.
 
 #### 5.2 So sánh cặp với Dummy (F1(Yes), E0)
@@ -1016,7 +1018,7 @@ Chi tiết: `results/ml/tables/metrics_repeated.csv` (250 dòng) và `metrics_re
 
 ---
 
-S1–S5 dùng cấu hình E0 (không tuning), cùng 5 fold; S6 là chiến lược chọn ngưỡng riêng.
+S1–S5 và S7 dùng cấu hình E0 (không tuning), cùng 5 fold; S6 là chiến lược chọn ngưỡng riêng.
 
 | Thí nghiệm | Mô tả | Mục đích |
 |-----------|-------|---------|
@@ -1027,6 +1029,7 @@ S1–S5 dùng cấu hình E0 (không tuning), cùng 5 fold; S6 là chiến lư�
 | S4 | `OrdinalEncoder` cho Year/CGPA | Kiểm tra cấu trúc thứ tự + giảm chiều |
 | S5 | Course chuẩn hóa có kiểm chứng | Kiểm tra đóng góp của việc làm sạch chính tả |
 | S6 | Threshold tuning trên inner-CV | Trả lời RQ3 (đánh đổi Precision–Recall) |
+| S7 | Ablation: bỏ `Marital status` (± `Course`) | Kiểm tra mức phụ thuộc vào biến tách biệt gần hoàn hảo |
 
 **Quy tắc:** Không bao giờ thay kết quả chính (E0) bằng cấu hình phụ cho điểm cao hơn.
 
@@ -1089,6 +1092,42 @@ Chi tiết: `results/ml/tables/metrics_threshold_tuning.csv`, `metrics_threshold
 `threshold_chosen.csv`, `threshold_curves_lr_svm.csv`.
 Hình: `results/ml/figures/11_threshold_curves.png`.
 
+#### 8.4 S7 — Ablation bỏ `Marital status` (và `Course`)
+
+EDA §3.4 khuyến nghị bắt buộc chạy 3 kịch bản vì 16/16 sinh viên có `Marital status = Yes` đều khai trầm cảm.
+Thí nghiệm S7 (`src/ablation_marital.py`) dùng đúng 5 fold, pipeline và hàm đánh giá của E0 (seed = 42); kịch bản A
+tái tạo chính xác E0 (F1 LR = 0.666), xác nhận script không làm lệch quy trình.
+
+**5-fold CV (cùng folds với E0):**
+
+| Kịch bản | Mô hình | F1(Yes) | Recall(Yes) | ROC-AUC |
+|:---|:---|---:|---:|---:|
+| A — đủ 6 biến (≡ E0) | Dummy | 0.000 ± 0.000 | 0.000 | 0.500 ± 0.000 |
+| A — đủ 6 biến (≡ E0) | LogisticRegression | 0.666 ± 0.111 | 0.543 | 0.806 ± 0.117 |
+| A — đủ 6 biến (≡ E0) | DecisionTree | 0.620 ± 0.117 | 0.457 | 0.760 ± 0.099 |
+| A — đủ 6 biến (≡ E0) | RandomForest | 0.620 ± 0.117 | 0.457 | 0.726 ± 0.072 |
+| A — đủ 6 biến (≡ E0) | SVM | 0.659 ± 0.120 | 0.543 | 0.776 ± 0.069 |
+| B — bỏ `Marital status` | Dummy | 0.000 ± 0.000 | 0.000 | 0.500 ± 0.000 |
+| B — bỏ `Marital status` | LogisticRegression | 0.196 ± 0.226 | 0.171 | 0.526 ± 0.200 |
+| B — bỏ `Marital status` | DecisionTree | 0.213 ± 0.168 | 0.171 | 0.513 ± 0.160 |
+| B — bỏ `Marital status` | RandomForest | 0.000 ± 0.000 | 0.000 | 0.465 ± 0.144 |
+| B — bỏ `Marital status` | SVM | 0.098 ± 0.135 | 0.086 | 0.352 ± 0.188 |
+| C — bỏ `Marital status` + `Course` | Dummy | 0.000 ± 0.000 | 0.000 | 0.500 ± 0.000 |
+| C — bỏ `Marital status` + `Course` | LogisticRegression | 0.207 ± 0.132 | 0.171 | 0.562 ± 0.147 |
+| C — bỏ `Marital status` + `Course` | DecisionTree | 0.161 ± 0.171 | 0.114 | 0.531 ± 0.176 |
+| C — bỏ `Marital status` + `Course` | RandomForest | 0.036 ± 0.081 | 0.029 | 0.534 ± 0.130 |
+| C — bỏ `Marital status` + `Course` | SVM | 0.050 ± 0.112 | 0.057 | 0.451 ± 0.169 |
+
+**Repeated CV 5×10 (50 lần chia):** F1(Yes) của LR là 0.647 (A) so với 0.232 (B) và 0.208 (C); ROC-AUC của LR là 0.829 (A) so với 0.581 (B) và 0.585 (C). Chi tiết: `ablation_marital_repeated_summary.csv`.
+
+**Kết luận từ S7.** Khi bỏ `Marital status`, mọi mô hình rơi về mức gần ngẫu nhiên (ROC-AUC trong khoảng 0.35–0.56,
+F1(Yes) tối đa 0.21). Nghĩa là **gần như toàn bộ tín hiệu dự đoán của E0 đến từ một biến duy nhất**, trong khi các biến
+còn lại (giới tính, tuổi, ngành, năm học, CGPA) không cho thấy tín hiệu đáng kể trong mẫu này. Hệ quả:
+(i) không nên diễn giải E0 như bằng chứng rằng 6 biến *cùng* dự đoán được trầm cảm; (ii) việc DecisionTree và
+RandomForest có accuracy/precision/recall/F1 giống hệt nhau ở E0 là do cả hai chỉ đoán `Yes` cho đúng 16 ca đã kết hôn
+(16 TP, 0 FP) — khác nhau chỉ ở điểm số xác suất nên ROC-AUC khác nhau; (iii) cần xác minh ý nghĩa/mã hóa của biến
+này với nguồn dữ liệu gốc trước khi dùng kết quả cho mục đích nào khác.
+
 ---
 
 *(Xem chi tiết tại notebook 05 và `results/ml/tables/error_*.csv`)*
@@ -1099,7 +1138,7 @@ Toàn bộ **16/16 người có Marital status = Yes đều có nhãn Yes** tron
 Quy tắc đơn giản "đoán Yes nếu Marital=Yes" (chỉ tham chiếu, không phải mô hình ML):
 - **Precision = 1.000, Recall = 0.457** (toàn mẫu)
 
-**Nhận xét:** Marital status có liên hệ rất mạnh với nhãn trong mẫu. Mô hình sẽ dựa mạnh vào feature này. Chưa đủ căn cứ để suy rộng. Không diễn giải nhân quả.
+**Nhận xét:** Marital status có liên hệ rất mạnh với nhãn trong mẫu. Mô hình dựa mạnh vào feature này: ablation S7 (§8.4) cho thấy khi bỏ biến, mọi mô hình rơi về mức gần ngẫu nhiên. Chưa đủ căn cứ để suy rộng. Không diễn giải nhân quả.
 
 #### 9.2 FN và FP
 
@@ -1312,7 +1351,7 @@ mô hình — thêm một lý do để không tuyên bố "mô hình tốt nhấ
 - **Nhãn tự khai báo:** không phải chẩn đoán lâm sàng.
 - **5 nhóm dòng gần trùng vector feature** (10 dòng, 2/5 nhóm có nhãn mâu thuẫn): đặt trần hiệu năng, gây khó khăn cho mô hình.
 - **Course:** 48 giá trị, 38 chỉ xuất hiện 1 lần → số chiều one-hot thay đổi theo fold.
-- **Marital status:** feature quá mạnh trong mẫu này; kết quả có thể không tổng quát.
+- **Marital status:** feature quá mạnh trong mẫu này; ablation S7 cho thấy gần như toàn bộ tín hiệu dự đoán đến từ biến này, các biến còn lại không có tín hiệu đáng kể; kết quả có thể không tổng quát.
 
 ---
 
@@ -1326,11 +1365,12 @@ mô hình — thêm một lý do để không tuyên bố "mô hình tốt nhấ
 - Chuẩn hóa tên Course sâu hơn nếu có danh sách ngành chính thức (hiện mới gộp biến thể viết
   hoa/thường và lỗi chính tả hiển nhiên: 48 → 38 nhãn, xem S5).
 - Xác nhận trên bộ dữ liệu độc lập lớn hơn.
-- Phân tích sâu hơn về ảnh hưởng của Marital status (kể cả khả năng đây là lỗi mã hóa dữ liệu).
+- Xác minh ý nghĩa/mã hóa của `Marital status` với nguồn dữ liệu gốc (S7 đã cho thấy mô hình phụ thuộc gần như hoàn toàn vào biến này; vẫn cần loại trừ khả năng lỗi mã hóa).
 - Báo cáo khoảng tin cậy (bootstrap) cho từng metric thay vì chỉ mean ± std qua 5 fold.
 
 > **Đã hoàn thành trong phiên bản này:** mã hóa thứ tự cho Year/CGPA (S4 — không cải thiện
-> hiệu năng), và tối ưu ngưỡng quyết định (S6 — nâng Recall từ 0.543 lên tới 0.714).
+> hiệu năng), tối ưu ngưỡng quyết định (S6 — nâng Recall từ 0.543 lên tới 0.714), và ablation
+> bỏ `Marital status` (S7 — hiệu năng rơi về mức gần ngẫu nhiên).
 
 ---
 
@@ -1353,6 +1393,9 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/05_error_analysis.
 
 # 5. Thống kê bổ sung (Table 1, Fisher, Cramér's V) + hình cho báo cáo
 jupyter nbconvert --to notebook --execute --inplace notebooks/06_statistical_analysis.ipynb
+
+# 5b. Ablation S7 (bỏ Marital status / Course)
+python src/ablation_marital.py
 
 # 6. Chạy end-to-end (tiền xử lý → huấn luyện → kiểm tra tái lập → dự đoán mẫu)
 python src/run_all.py            # kiểm tra tái lập nhanh (E0)
