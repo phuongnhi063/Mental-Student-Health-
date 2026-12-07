@@ -2,7 +2,7 @@
 
 > **Tài liệu:** Nhật ký sử dụng AI cho phần ML & Evaluation - Quỳnh (`peony063120/Mental-Student-Health-`, branch `feature/ml-models`).
   
-> **Ghi chú:** Nhật ký gồm đầy đủ 9 mục AI-001 → AI-009 (AI-001 → AI-002: phân tích và lập kế hoạch; AI-003 → AI-006: triển khai - kiểm tra - báo cáo - bàn giao; AI-007 → AI-009: rà soát tổng thể, tổng hợp nhật ký từ các agent). Mốc thời gian lấy từ lịch sử hội thoại.
+> **Ghi chú:** Nhật ký gồm đầy đủ 10 mục AI-001 → AI-010 (AI-001 → AI-002: phân tích và lập kế hoạch; AI-003 → AI-006: triển khai - kiểm tra - báo cáo - bàn giao; AI-007 → AI-009: rà soát tổng thể, tổng hợp nhật ký từ các agent; AI-010: kiểm tra file báo cáo của TV3). Mốc thời gian lấy từ lịch sử hội thoại.
 > **Nguyên tắc ghi nhận:** Dữ liệu lấy trực tiếp từ ngữ cảnh hội thoại còn lưu lại, lịch sử Git (`git log --stat --date=iso`), các file thực tế trong repo và thư mục artifact.
 
 ---
@@ -1422,7 +1422,7 @@ Chỉ nêu sự khác biệt có bằng chứng; không suy đoán.
 
 - **Thời gian:** 06/12/2026 03:58:03
 
-- **Công cụ AI:** Google Antigravity - Model: Gemini Hydrogen
+- **Công cụ AI:** Google Antigravity - Model: Gemini 4 Hydrogen
 
 - **Mục đích:** Đối chiếu toàn bộ lịch sử hội thoại, `git log`, artifact và mã nguồn thực tế với `KE_HOACH_TV3_ML_EVALUATION.md` để xuất bảng kiểm kê trung thực ra chat.
 
@@ -1470,7 +1470,7 @@ Quy tắc bắt buộc:
 
 - **Thời gian:** 06/12/2026 04:03:15
 
-- **Công cụ AI:** Google Antigravity - Model: Gemini Hydrogen
+- **Công cụ AI:** Google Antigravity - Model: Gemini 4 Hydrogen
 
 - **Mục đích:** Định dạng và tạo duy nhất file `ai_log/AI_LOG_Antigravity.md` từ lịch sử hội thoại, lịch sử git và bảng kiểm kê đã đối chiếu, không sửa các file khác trong repo.
 
@@ -1522,5 +1522,116 @@ Quy tắc bắt buộc:
 - **Kết quả áp dụng:** Tạo mới `ai_log/AI_LOG_Antigravity.md` trên working tree của branch `feature/ml-models` (chưa commit).
 
 ---
+
+## AI-010 — Kiểm tra file báo cáo, slide và lời thuyết trình của TV3
+
+- **Mã tương tác:** `AI-010`
+
+- **Thời gian:** 08/12/2026 00:41:15
+
+- **Công cụ AI:** Google Antigravity - Model: Gemini 4 Hydrogen
+
+- **Mục đích:** Kiểm tra sai sót, chỉnh sửa và hoàn thiện báo cáo và phần thuyết trình của TV3 .
+
+- **Prompt đầy đủ:**
+~~~~text
+Đính kèm file `TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md`
+
+VAI TRÒ
+Bạn là reviewer kỹ thuật cho một bài tập lớn môn Trí tuệ Nhân tạo (đề tài dự đoán trầm cảm tự khai báo của sinh viên bằng Machine Learning cổ điển, n = 101). Tôi là TV3 (Nguyễn Ngọc Quỳnh), phụ trách pipeline ML, cross-validation, đánh giá mô hình và phân tích sai số.
+
+NGỮ CẢNH
+- Repo này là dự án của nhóm. Hãy đọc README.md, report/experimental_results.md, report/theory_and_experimental_design.md, report/EDA.md, src/config.py, src/pipelines.py, src/train.py, src/evaluation.py, src/ablation_marital.py và các file trong results/ml/tables/ (đặc biệt metrics_summary.csv, metrics_repeated_summary.csv, paired_differences.csv, metrics_threshold_summary.csv, error_by_group.csv, error_permutation_importance.csv, error_lr_coefficients.csv, ablation_marital_*.csv, run_config.json).
+- File cần review: `TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md`. Đây là bản nháp gồm 5 phần: A (nội dung báo cáo của TV3), B (nội dung slide), C (lời thuyết trình), D (câu hỏi dự kiến và gợi ý trả lời), E (các điểm cần thống nhất với nhóm).
+
+NHIỆM VỤ
+Kiểm tra file `TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md` tôi vừa gửi và cho tôi biết có cần sửa gì không. Chỉ dùng dữ liệu thật trong repo, không đoán và không điền số từ trí nhớ.
+
+1. KIỂM TRA SỐ LIỆU: Đối chiếu từng con số trong các bảng và câu văn (F1, Recall, Precision, Accuracy, ROC-AUC, độ lệch chuẩn, ngưỡng, số fold, số mẫu, số nhóm dòng trùng, Cramér's V, p-value, permutation importance, hệ số LR) với file CSV hoặc báo cáo tương ứng. Liệt kê mọi chỗ sai lệch, làm tròn không nhất quán, hoặc con số không tìm được nguồn.
+2. KIỂM TRA MÔ TẢ PHƯƠNG PHÁP: Đối chiếu phần mô tả pipeline, tham số mô hình, thiết kế E0/E1/E2/S1–S7, quy tắc kết luận và cách chống rò rỉ với code thật trong src/ và run_config.json. Chỉ ra chỗ mô tả khác với code.
+3. KIỂM TRA TÍNH NHẤT QUÁN VỚI CÁC BÁO CÁO KHÁC: So với EDA.md (TV1) và theory_and_experimental_design.md (TV2): thuật ngữ, ký hiệu, số liệu, kết luận có mâu thuẫn không, có lặp quá nhiều nội dung không.
+4. KIỂM TRA CÁC KẾT LUẬN: Xác nhận các kết luận chính không bị nói quá mức: không tuyên bố mô hình tốt nhất, không diễn giải nhân quả, nêu rõ nhãn tự khai báo và mô hình không phải công cụ chẩn đoán. Kiểm tra phần Marital status và ablation S7 có trình bày đúng với kết quả không.
+5. KIỂM TRA CÁC ĐIỂM TRONG PHẦN E: Với từng mục trong phần E, xác nhận có thật trong repo hay không (ví dụ nhãn nhóm tuổi 17-19 và 18–19). Nếu có thể, tính F1 chính thức của quy tắc một biến "Marital status = Yes thì đoán Yes" từ dữ liệu thật và nói rõ cách tính (toàn mẫu hay qua CV).
+6. KIỂM TRA SLIDE VÀ LỜI THUYẾT TRÌNH: Slide có cần thêm bớt gì không, các tên file hình gợi ý có tồn tại trong results/ml/figures/ không, lời thuyết trình khớp với nội dung slide không, có cần thêm bớt nội dung cần nói nào không.
+7. KIỂM TRA CHÍNH TẢ, VĂN PHONG TIẾNG VIỆT VÀ ĐỊNH DẠNG MARKDOWN.
+
+QUY TẮC
+- KHÔNG sửa bất kỳ file nào ngoài TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md. Tuyệt đối không động vào data/, results/, src/, notebooks/, report/.
+- KHÔNG chạy lại các thí nghiệm huấn luyện nặng. Chỉ đọc file kết quả có sẵn. Nếu cần tính một con số nhỏ thì chạy script ngắn, không ghi đè file kết quả.
+- BƯỚC 1: chỉ báo cáo, chưa sửa. Trả về bảng gồm các cột: số thứ tự | vị trí trong file | nội dung hiện tại | vấn đề | nguồn đối chiếu (đường dẫn file và dòng) | đề xuất sửa | mức độ (sai số liệu / mâu thuẫn / nên cải thiện).
+- Cuối bảng, tóm tắt: có bao nhiêu lỗi nghiêm trọng, các phần nào ổn.
+- BƯỚC 2: chỉ sau khi tôi trả lời "đồng ý sửa mục X, Y", mới chỉnh sửa, và sửa tối thiểu, giữ nguyên văn phong của tôi. Cuối cùng hiển thị diff.
+- Nếu không chắc chắn về một điểm, hãy nói rõ là không chắc thay vì tự kết luận.
+
+~~~~
+
+- **Phản hồi đầy đủ:**
+~~~~text
+Dưới đây là kết quả kiểm tra (**Bước 1 — chỉ báo cáo, chưa chỉnh sửa file nào**). Phần đối chiếu dưới đây thực hiện trực tiếp trên nội dung bản nháp bạn đã gửi trong tin nhắn và đối chiếu với các file thật trên nhánh `main` (commit `91b572a`).
+
+### Bảng kiểm tra chi tiết
+
+| STT | Vị trí trong file | Nội dung hiện tại | Vấn đề | Nguồn đối chiếu (đường dẫn file và dòng) | Đề xuất sửa | Mức độ |
+|---:|---|---|---|---|---|---|
+| 1 | Phần A §1.7 & Phần D Câu 10 | `chạy python src/run_all.py để kiểm tra tái lập kết quả E0, hoặc python src/train.py --experiments all để chạy toàn bộ thí nghiệm.` | `train.py --experiments all` chỉ chạy 10 thí nghiệm `E0–E2, S1–S6`, **không chạy S7** (`ablation_marital`). Nếu chỉ chạy lệnh này sẽ thiếu toàn bộ kết quả S7 mà báo cáo nhấn mạnh. Ngoài ra `run_config.json` hiện tại trên repo chỉ lưu lần chạy `["E0_main"]`, chưa có metadata của S7 hay S1–S6. | `src/config.py` (dòng 182–193), `src/train.py` (dòng 682–693), `src/ablation_marital.py` (dòng 14, 72–101), `README.md` (dòng 133, 145–146), `results/ml/tables/run_config.json` (dòng 157–159) | Ghi rõ: chạy `python src/train.py --experiments all` cho `E0–E2, S1–S6` và chạy thêm `python src/ablation_marital.py` cho `S7`; đồng thời bổ sung ghi chú về trạng thái `run_config.json` nếu chưa chạy lại `--experiments all` sau commit `e2f5310`. | mâu thuẫn |
+| 2 | Phần E mục 1 | `Phiên bản môi trường không khớp. experimental_results.md (§13) ghi Python 3.14.0, pandas 3.0.5, numpy 2.5.3, nhưng run_config.json ghi Python 3.14.6, pandas 3.1.1, numpy 2.5.5.` | Thông tin **đã lỗi thời** so với trạng thái hiện tại của repo: `experimental_results.md` đã được sửa ở commit `91b572a` để khớp với `run_config.json` (`3.14.6`, `3.1.1`, `2.5.5`). Ngược lại, `run_config.json` hiện vẫn ghi `"experiments_run": ["E0_main"]` và `"commit_hash": "e2f5310..."`. | `report/experimental_results.md` (dòng 522), `results/ml/tables/run_config.json` (dòng 3–10, 157–159) | Xóa mục này khỏi danh sách lỗi cần sửa (hoặc cập nhật thành: nhắc nhóm chạy lại `train.py --experiments all` nếu muốn `run_config.json` ghi nhận đủ 10 thí nghiệm). | mâu thuẫn |
+| 3 | Phần E mục 2 | `Đánh số mục trùng. Trong experimental_results.md có hai mục cùng đánh số 9.5 (kiểm định thống kê và tầm quan trọng feature).` | Thông tin **đã lỗi thời**: `experimental_results.md` đã sửa ở commit `91b572a` thành `9.5` (kiểm định thống kê) và `9.6` (tầm quan trọng feature). | `report/experimental_results.md` (dòng 355, 361) | Xóa mục này khỏi Phần E vì đã được xử lý trên `main`. | mâu thuẫn |
+| 4 | Phần B Slide 2 | `Hình gợi ý: sơ đồ luồng X → ColumnTransformer → Classifier → CV (vẽ tay hoặc dùng sơ đồ trong §1.2 của báo cáo).` | Mục `§1.2` trong Phần A của chính bản nháp **không có sơ đồ luồng** (chỉ có bullet văn bản); sơ đồ ASCII nằm trong `experimental_results.md` (§2.4) và `theory_and_experimental_design.md` (§2.1). | Bản nháp Phần A §1.2; `report/experimental_results.md` (dòng 56–61); `report/theory_and_experimental_design.md` (dòng 82–89) | Sửa tham chiếu thành `dùng sơ đồ trong report/experimental_results.md §2.4 / theory_and_experimental_design.md §2.1` hoặc dán sơ đồ vào §1.2. | mâu thuẫn |
+| 5 | Phần B Slide 4 & Phần C Slide 4 | Slide 4: `F1 ≈ 0,63, gần bằng cây và rừng`; Lời Slide 4: `F1 khoảng 0,63` | Phần A §3 ghi `F1 ≈ 0,627` (3 chữ số thập phân, tính trên toàn mẫu: $32/51 = 0{,}6275$), còn Slide 4 & Lời Slide 4 làm tròn thành `0,63` (2 chữ số) trong khi các số ngay cạnh (`0,457`, `0,620`, `0,666`) đều dùng 3 chữ số. Ngoài ra nếu tính trung bình qua đúng 5 fold của E0 thì F1 của quy tắc này là `0,620 ± 0,117` (bằng đúng DT/RF). | Tính trực tiếp từ `data/processed/student_mental_health_cleaned.csv` & `results/ml/tables/fold_assignments.csv`; Phần A §3 (`F1 ≈ 0,627`) | Dùng thống nhất `0,627` (toàn mẫu) hoặc nói rõ `0,627 trên toàn mẫu (0,620 nếu tính qua 5 fold)` trên cả Slide 4 và Lời thuyết trình Slide 4. | nên cải thiện |
+| 6 | Phần B Slide 6 & Phần C Slide 6 | Slide 6: `Hình gợi ý: 11_threshold_curves.png và 07_error_rate_by_group.png.` | Hình `07_error_rate_by_group.png` có tồn tại, nhưng chỉ vẽ biểu đồ tỷ lệ sai của riêng **`Marital status`** (`No`: 22,4% vs `Yes`: 0%), trong khi bullet của Slide 6 và Lời thuyết trình Slide 6 chỉ nói về ngưỡng S6 và 5 nhóm trùng đặc trưng (không nhắc tới `Marital=No` sai 22,4%). | `results/ml/figures/07_error_rate_by_group.png`, `notebooks/05_error_analysis.ipynb` (cell 8), `results/ml/tables/error_by_group.csv` (dòng 2–3) | Hoặc thêm 1 ý ngắn về `tỷ lệ sai Marital=No 22,4% vs Yes 0%` vào Slide 6/Lời nói, hoặc chuyển `07_error_rate_by_group.png` sang Slide 5 và dùng `01_confusion_matrices_e0.png` (hoặc chỉ `11_threshold_curves.png`) cho Slide 6. | nên cải thiện |
+| 7 | Phần A §1.4 & Phần B Slide 2 | Phần A §1.4: bảng có 10 hàng (`E0, E1, E2, S1a/S1b, S2..S7`); Slide 2: `10 thí nghiệm: E0 (chính), E1 (Nested CV), E2 (lặp 5×10), S1–S7` | Cách đếm hơi vênh với báo cáo nhóm: `train.py` có **10 mã** (`E0, E1, E2, S1a, S1b, S2, S3, S4, S5, S6`), cộng thêm `S7` (`ablation_marital.py`) là **11 kịch bản** (`experimental_results.md` §3.2 ghi "Mười thí nghiệm" nhưng bảng chưa thêm S7, còn §8 ghi `S1–S7`; `theory_and_experimental_design.md` ghi 10 thí nghiệm + "Bổ sung (S7)"). | `src/config.py` (dòng 182–193), `report/experimental_results.md` (dòng 99–113, 205–218), `report/theory_and_experimental_design.md` (dòng 100, 117) | Thống nhất cách gọi trong báo cáo: `3 thí nghiệm cốt lõi (E0–E2) và 8 kịch bản phụ/ablation (S1a, S1b, S2–S7)` (hoặc `7 nhóm phân tích phụ S1–S7`), và đồng bộ với bảng 3.2 trong `experimental_results.md`. | mâu thuẫn |
+| 8 | Phần A §4.1 & Phần C Slide 5 | Phần A §4.1: `Cả 16 sinh viên có Marital status = Yes đều khai trầm cảm (16/16), trong khi nhóm No có 0 ca kết hôn.`<br>Lời Slide 5: `không có ai ở nhóm No đã kết hôn.` | Cụm `"nhóm No"` có nghĩa kép dễ gây nhầm lẫn: ở §4.1 nó chỉ nhóm `Depression = No` (`0/66` ca kết hôn), còn ngay mục §4.2 kế tiếp `"nhóm No có 19/85 (22,4%)"` lại chỉ nhóm `Marital status = No`. | `report/EDA.md` (dòng 288–292), `results/ml/tables/error_by_group.csv` (dòng 2–3) | Viết tường minh: `nhóm Depression = No có 0/66 ca kết hôn` ở §4.1/Slide 5, và `nhóm chưa kết hôn (Marital status = No) có 19/85 (22,4%)` ở §4.2. | nên cải thiện |
+| 9 | Phần A §1.4 & Phần A §1.3 | §1.4: `Tất cả mô hình trong E0, E1, S1–S7 dùng chung 5 fold`; §1.3: `có scale` | Đúng cho outer test folds, nhưng nên nói chính xác hơn: `E0, E1, S1–S7 dùng chung 5 outer test fold` (riêng `E1` và `S6` chia thêm inner 3-fold trong tập train; `S7` ngoài 5-fold còn chạy thêm Repeated CV 5×10). Ở §1.3, `StandardScaler` chỉ áp dụng cho cột số `Age` (`pipelines.py`), không scale cột one-hot. | `src/pipelines.py` (dòng 96–131), `src/train.py` (dòng 469–490), `src/ablation_marital.py` (dòng 60–69, 83–88) | Bổ sung 1 cụm làm rõ `5 outer fold` và `scale trên biến số Age` để tránh hiểu nhầm. | nên cải thiện |
+| 10 | Phần A §4.1 & Phần C Slide 5 | §4.1: `Permutation importance cũng cho cùng kết luận: Marital status đạt 0,276 (LR) và 0,261 (RF), trong khi các biến còn lại đều dưới 0,05 và nằm trong phạm vi nhiễu.` | Số liệu `0,276`, `0,261` và `< 0,05` là đúng (`CGPA` cao nhất trong nhóm còn lại là `0,041`), nhưng nên nêu rõ đơn vị là **độ giảm ROC-AUC** trên test fold, và `What is your course?` thực tế có giá trị **âm nhẹ** (`−0,006` ở LR, `−0,056` ở RF), đồng thời mọi biến ngoài `Marital status` đều có `std > |mean|`. | `results/ml/tables/error_permutation_importance.csv` (dòng 2–13) | Ghi rõ đơn vị `(độ giảm ROC-AUC)` và thêm chi tiết `Course âm nhẹ (−0,006 / −0,056), các biến còn lại đều có độ lệch chuẩn lớn hơn trung bình`. | nên cải thiện |
+| 11 | Phần A §1.1–§1.6 (khi gộp với TV1, TV2) | Toàn bộ mục 1 (§1.1–§1.6) trình bày lại dữ liệu 101 dòng, 4 cột loại bỏ, Pipeline, 5 mô hình, 10 thí nghiệm, metric và quy tắc so sánh. | Nếu giữ nguyên khi nộp phần riêng cho TV3 thì rất rõ ràng, nhưng khi nhóm trưởng gộp với `EDA.md` (TV1) và `theory_and_experimental_design.md` (TV2) sẽ bị **lặp lại đáng kể** (TV2 đã trình bày chi tiết lý thuyết 5 mô hình, Pipeline, E0–E2, S1–S6, F1/Recall và quy tắc `mean_diff > std_diff`). | `report/theory_and_experimental_design.md` (dòng 24–138), `report/EDA.md` (dòng 51–60) | Đánh dấu rõ cho nhóm trưởng ở Phần E: khi gộp báo cáo chung, rút gọn §1.1–§1.6 thành phần **cấu hình triển khai & kiểm chứng C1–C10**, bỏ phần lặp lại định nghĩa mô hình/metric của TV2. | nên cải thiện |
+| 12 | Phần A §6 | `[4] Geasela... (đối chiếu với phần tổng quan tài liệu của TV2)` và `[5] ... notebooks/03 đến 06` và cú pháp `&#91;1\]` | Về hình thức, `&#91;1\]` lẫn HTML entity với backslash không chuẩn Markdown (nên dùng `\[1\]` hoặc `[1]`). Về nội dung, TV2 còn khảo sát 4 bài khác (Dodake & Sudake 2025, Hasan 2024, Kakkerla 2025, Drira 2024) và `notebooks/06` là của TV1. | `report/literature_review_methodology.md` (dòng 26–30), `README.md` (dòng 41–44) | Sửa `&#91;1\]`..`&#91;5\]` thành `\[1\]`..`\[5\]` (hoặc `[1]`..`[5]`) và bổ sung ghi chú đồng bộ với danh mục `[1]–[9]` đã có trong `experimental_results.md`. | nên cải thiện |
+| 13 | Phần B (dòng đầu) & Phần C (dòng đầu) | `*Giả định: phần này** dài khoảng 7 đến 8 phút...*` và `*Viết theo văn nói... ước lượng**. Chữ in nghiêng...*` | Lỗi đánh máy thừa dấu `**` khiến định dạng in nghiêng Markdown bị gãy. | Bản nháp Phần B & Phần C | Xóa dấu `**` thừa ở cả hai dòng. | nên cải thiện |
+| 14 | Phần A §4.2 | `Các nhóm có n nhỏ hơn 10 (ví dụ CGPA 0–1,99) quá nhỏ để kết luận.` | Lặp từ `"nhỏ"` (`nhỏ hơn 10 ... quá nhỏ`). Ngoài ra, nếu đồng bộ với Phần E mục 3 về nhãn tuổi `17-19` trong `error_by_group.csv` vs `18–19` trong báo cáo, nên giữ ghi chú kiểm chứng Phần E mục 3. | Bản nháp Phần A §4.2; `results/ml/tables/error_by_group.csv` (dòng 15); `src/evaluation.py` (dòng 667–670) | Đổi thành `Các nhóm có cỡ mẫu n < 10 (ví dụ CGPA 0–1,99 với n = 4, hay năm 4 với n = 8) không đủ quan sát để kết luận.` | nên cải thiện |
+| 15 | Phần E mục 3 (xác nhận từ repo) | `Bảng error_by_group.csv ghi nhóm "17-19", còn báo cáo viết "18–19".` | **Xác nhận có thật trong repo:** `notebooks/05_error_analysis.ipynb` truyền `age_bins=[17, 20, 23, 25]`, hàm `error_rate_by_group` tạo nhãn `{age_bins[i]}-{age_bins[i+1]-1}` nên xuất ra `17-19` trong `error_by_group.csv`, trong khi `experimental_results.md` (§9.3) và `theory_and_experimental_design.md` (§2.3b) đều viết `18–19`. | `results/ml/tables/error_by_group.csv` (dòng 15), `src/evaluation.py` (dòng 668), `report/experimental_results.md` (dòng 340), `report/theory_and_experimental_design.md` (dòng 136) | Giữ nguyên cảnh báo này trong Phần E; giải thích ngắn rằng tập dữ liệu chỉ có tuổi từ `18` trở lên, nhãn `17-19` là do cận dưới của `pd.cut` đặt ở `17`. | nên cải thiện |
+
+---
+
+### Kiểm chứng bổ sung theo yêu cầu (Mục 5 & Mục 4)
+
+1. **Tính F1 chính thức của quy tắc một biến `"Marital status = Yes thì đoán Yes"` (từ `data/processed/student_mental_health_cleaned.csv` và `results/ml/tables/fold_assignments.csv`):**
+   - **Trên toàn mẫu ($n = 101$, không qua CV):** `TP = 16, FP = 0, FN = 19, TN = 66` → `Precision = 1,0000`, `Recall = 0,4571` (`16/35`), **`F1 = 0,6275` (`0,627`)**, `Accuracy = 0,8119`.
+   - **Qua 5 test fold của E0 (`CV`):** `F1` từng fold = `[0,4444; 0,6000; 0,7273; 0,7273; 0,6000]` → trung bình ± độ lệch chuẩn (`ddof=1`) = **`0,6198 ± 0,1169` (`0,620 ± 0,117`)**, khớp hoàn toàn với `DecisionTree` và `RandomForest` trong E0.
+2. **Kiểm tra tuân thủ nguyên tắc kết luận (Mục 4):**
+   - Toàn bộ bản nháp **không** tuyên bố mô hình nào tốt nhất tuyệt đối, **không** dùng từ ngữ nhân quả (*gây ra, dẫn đến, ảnh hưởng, tác động, nguyên nhân*), có nêu rõ nhãn **tự khai báo**, $n = 101$, mô hình **không phải công cụ chẩn đoán hay sàng lọc lâm sàng**, và phần ablation `S7` phản ánh đúng số liệu thực (`A: 0,666` → `B: 0,196` → `C: 0,207`).
+3. **Kiểm tra tên file hình gợi ý trong Phần B:**
+   - Tất cả 7 file hình được nhắc (`01_confusion_matrices_e0.png`, `02_roc_pr_oof_e0.png`, `03_metrics_by_fold_e0.png`, `04_model_comparison_e0_e1.png`, `07_error_rate_by_group.png`, `08_permutation_importance.png`, `11_threshold_curves.png`) đều **tồn tại** trong `results/ml/figures/`. (Trong thư mục còn có thêm `05_repeated_cv_distribution.png`, `06_sensitivity.png`, `09_lr_coefficients.png`, `10_decision_tree.png` nếu bạn muốn chèn thêm cho E2 hoặc cây DT).
+
+---
+
+### Tóm tắt đánh giá tổng thể
+
+- **Số lỗi sai số liệu nghiêm trọng:** **0** (mọi số liệu E0, E1, E2, S1–S7, `paired_differences`, `error_by_group`, `error_permutation_importance`, `error_lr_coefficients`, `duplicate_feature_groups`, và Fisher `p` đều khớp chính xác với các file CSV và báo cáo trong repo).
+- **Số điểm mâu thuẫn:** **5** (mục 1: thiếu lệnh `python src/ablation_marital.py` cho S7 và trạng thái `run_config.json`; mục 2 và 3: hai mục trong Phần E đã được sửa ở commit `91b572a` nên hiện bị lỗi thời; mục 4: Slide 2 tham chiếu sơ đồ ở `§1.2` chưa tồn tại trong bản nháp; mục 7: cách đếm 10 vs 11 thí nghiệm giữa các file).
+- **Số điểm nên cải thiện:** **9** (mục 5, 6, 8, 9, 10, 11, 12, 13, 14 + xác nhận mục 15 ở Phần E).
+- **Các phần ổn:** Toàn bộ phần số liệu thực nghiệm (§2.1–§2.5, §3, §4.1–§4.3), phần trả lời RQ1–RQ4, phần Hạn chế & Hướng phát triển, Phần D (10 câu hỏi và trả lời), và văn phong khoa học không diễn giải nhân quả đều chính xác và nhất quán với kết quả thật trong repo.
+
+*(Chưa có file nào bị sửa đổi. Bạn xem bảng trên và cho tôi biết `"đồng ý sửa mục ..."` cùng đường dẫn file bạn muốn xuất bản sửa đổi ở Bước 2.)*
+~~~~
+
+- **Hành động của agent:**
+  - Chỉ báo cáo, không chỉnh sửa file nào.
+  - Tóm tắt đánh giá tổng thể.
+
+- **Nhận xét, đánh giá:** agent kiểm tra chính xác những lỗi trong bản báo cáo.
+
+- **Nội dung được sử dụng:** Toàn bộ nội dung của `TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md` mà tôi tự soạn thảo.
+
+- **Nội dung chỉnh sửa hoặc loại bỏ và lý do:** sửa những mục mà agent đề xuất.
+
+- **Cách kiểm chứng:**
+  - Kiểm tra Phần A §1.7 & Phần D Câu 10.
+  - Kiểm tra Phần A §4.1 & Phần C Slide 5 để cải thiện cụm từ sử dụng (Cụm "nhóm No" có nghĩa kép dễ gây nhầm lẫn: ở §4.1 nó chỉ nhóm Depression = No (0/66 ca kết hôn), còn ngay mục §4.2 kế tiếp "nhóm No có 19/85 (22,4%)" lại chỉ nhóm Marital status = No).
+  - Kiểm tra Phần B (dòng đầu) & Phần C (dòng đầu), xóa dấu ** thừa ở cả hai dòng.
+  - Kiểm tra Phần A §4.2, đổi thành 'Các nhóm có cỡ mẫu n < 10 (ví dụ CGPA 0–1,99 với n = 4, hay năm 4 với n = 8) không đủ quan sát để kết luận'
+
+- **Kết quả áp dụng:** Hoàn thiện file `TV3 – Phần báo cáo, slide và lời thuyết trình (ML & Evaluation).md`.
+
+---
+
 
 
