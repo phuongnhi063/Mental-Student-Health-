@@ -358,7 +358,7 @@ Chi tiết tại §14. Tóm tắt: `Marital status` (Fisher p < 0.001, Cramér's
 có liên hệ mạnh nhất; `Treatment` (Fisher p = 0.001, V = 0.35) là proxy của nhãn; `CGPA`
 nằm sát ngưỡng (χ² p = 0.061; Monte Carlo χ² p = 0.051) nên **vẫn chưa đủ căn cứ kết luận**.
 
-### 9.5 Tầm quan trọng feature
+### 9.6 Tầm quan trọng feature
 
 - **Permutation Importance** (trên test fold, Course là 1 cột nguyên): xem `error_permutation_importance.csv`.
 - **Hệ số LR** (fit trên toàn bộ dữ liệu — chỉ minh họa): `error_lr_coefficients.csv`.
@@ -519,7 +519,7 @@ dùng để báo cáo hiệu năng — mọi ước lượng hiệu năng phải
 | Đánh giá | StratifiedKFold(5, shuffle, seed=42); F1(Yes) chính; nested CV cho tuning |
 | Mô hình | Dummy, LogisticRegression, DecisionTree, RandomForest, SVM |
 | Metric | accuracy, precision_yes, recall_yes, f1_yes, roc_auc, pr_auc (+ f2_yes cho S6) |
-| Môi trường | Python 3.14.0, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.3, scipy 1.18.1 |
+| Môi trường | Python 3.14.6, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5, scipy 1.18.1 |
 | Kết quả | `results/ml/tables/metrics_summary.csv` |
 | Giới hạn | n=101; nhãn tự khai báo; không phải công cụ chẩn đoán |
 
