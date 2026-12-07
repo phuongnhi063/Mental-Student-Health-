@@ -2,7 +2,7 @@
  
 > **Đề tài:** Dự đoán Trầm cảm Tự khai báo của Sinh viên  
 > **Bộ dữ liệu:** Kaggle — *Student Mental Health* (101 bản ghi × 11 cột)  
-> **Tài liệu tham chiếu nội bộ:** report/EDA.md, report/experimental_results.md, notebooks/03_pipeline_leakage_check.ipynb
+> **Tài liệu tham chiếu nội bộ:** report/EDA.md, report/theory_and_experimental_design.md, report/experimental_results.md, report/final_report.md, notebooks/03_pipeline_leakage_check.ipynb, notebooks/06_statistical_analysis.ipynb
  
 ## 0. Nguyên tắc diễn giải và phạm vi phương pháp
  
@@ -149,7 +149,7 @@ X (101 × 6) → ColumnTransformer (fit CHỈ trên train fold) →
  
 Accuracy chỉ mang tính tham khảo vì Dummy luôn đoán No vẫn đạt khoảng 65,35%.
  
-### 4.3 Bảy thí nghiệm
+### 4.3 Mười thí nghiệm
  
 |                          |                                                        |                                                           |
 |--------------------------|--------------------------------------------------------|-----------------------------------------------------------|
@@ -161,8 +161,18 @@ Accuracy chỉ mang tính tham khảo vì Dummy luôn đoán No vẫn đạt kho
 | S1b_course_min_freq5     | E0 nhưng Course dùng min_frequency=5                   | Phân tích độ nhạy                                         |
 | S2_class_weight_balanced | E0 nhưng class_weight='balanced'                       | Phân tích độ nhạy                                         |
 | S3_plus_anxiety_panic    | E0 cộng thêm Anxiety và Panic attack                   | Phụ; khác khung nghiên cứu chính, không so sánh trực tiếp |
+| S4_ordinal_year_cgpa     | E0 nhưng `Year`/`CGPA` dùng `OrdinalEncoder`           | Độ nhạy: kiểm tra cấu trúc thứ tự và giảm số chiều        |
+| S5_course_normalized     | E0 nhưng `Course` chuẩn hóa theo từ điển có kiểm chứng | Độ nhạy: đo đóng góp của việc làm sạch chính tả            |
+| S6_threshold_tuning      | Ngưỡng chọn trên inner-CV (F2; Recall ≥ 0.70 / 0.80)   | Phục vụ RQ3 — đánh đổi Precision–Recall                   |
  
 Quy tắc: không thay kết quả chính (E0) bằng một cấu hình phụ chỉ vì cấu hình đó cho điểm cao hơn.
+
+Với S4, thứ tự hạng mục được khai báo tường minh (`year 1 < year 2 < year 3 < year 4`;
+`0 - 1.99 < 2.00 - 2.49 < 2.50 - 2.99 < 3.00 - 3.49 < 3.50 - 4.00`) trong `src/config.py`,
+không suy ra từ dữ liệu nên không phát sinh rò rỉ. Với S5, từ điển chuẩn hóa `Course` chỉ gộp
+các biến thể viết hoa/thường và lỗi viết tắt hiển nhiên, mỗi mục đều có giải trình và được xuất
+log ra `results/tables/course_normalization_log.csv` (48 → 38 nhãn). Với S6, ngưỡng được chọn
+trên inner-CV của riêng tập train rồi mới áp lên outer test, nên ước lượng vẫn không rò rỉ.
  
 ### 4.4 Quy tắc chống rò rỉ dữ liệu
  
@@ -176,9 +186,19 @@ Quy tắc: không thay kết quả chính (E0) bằng một cấu hình phụ ch
  
 ### 4.5 Hạn chế đã ghi nhận so với khuyến nghị của EDA
  
-- EDA khuyến nghị mã hóa thứ tự cho CGPA và Year; cấu hình E0 hiện dùng One-Hot cho cả hai. Mã hóa thứ tự được xếp vào hướng phát triển.
+- Mã hóa thứ tự cho CGPA và Year: EDA khuyến nghị và **đã được triển khai** thành thí nghiệm S4.
+  Kết quả cho thấy ordinal **không cải thiện** F1/Recall (với LR, F1 giảm từ 0.666 xuống 0.635),
+  nên One-Hot vẫn là cấu hình chính. Đây là kết luận dựa trên thực nghiệm, không còn là hướng phát triển.
+
+- Chuẩn hóa `Course` có kiểm chứng: đã triển khai thành S5 (48 → 38 nhãn). Hiệu năng chênh
+  không đáng kể (≤ 0.012, nhỏ hơn 1 std), nên giá trị của bước này nằm ở tính nhất quán dữ
+  liệu chứ không phải điểm số.
  
-- EDA yêu cầu ablation bỏ Marital status; thực nghiệm chưa có kịch bản này, chỉ có phân tích sai số riêng cho biến đó.
+- Tối ưu ngưỡng quyết định cho RQ3: đã triển khai thành S6, nâng Recall(Yes) từ 0.543 lên
+  0.657–0.714 khi ràng buộc Recall ≥ 0.70.
+
+- EDA yêu cầu ablation bỏ Marital status; thực nghiệm **vẫn chưa có** kịch bản này (S1a chỉ bỏ
+  Course), chỉ có phân tích sai số riêng cho biến đó. Đây là hạn chế còn lại.
  
 ## 5. Tài liệu tham khảo
  

@@ -3,7 +3,7 @@
 > **Đề tài:** Student Depression Self-report Prediction Using Classical Machine Learning  
 > **Bộ dữ liệu:** Kaggle — *Student Mental Health* ($n = 101$ quan sát $\times$ 11 cột)  
 
-> **Tài liệu tham chiếu nội bộ:** [`report/EDA.md`](EDA.md), [`report/experimental_results.md`](experimental_results.md), [`notebooks/03_pipeline_leakage_check.ipynb`](../notebooks/03_pipeline_leakage_check.ipynb)
+> **Tài liệu tham chiếu nội bộ:** [`report/EDA.md`](EDA.md), [`report/literature_review_methodology.md`](literature_review_methodology.md), [`report/experimental_results.md`](experimental_results.md), [`report/final_report.md`](final_report.md), [`notebooks/03_pipeline_leakage_check.ipynb`](../notebooks/03_pipeline_leakage_check.ipynb), [`notebooks/06_statistical_analysis.ipynb`](../notebooks/06_statistical_analysis.ipynb)
 
 ---
 
@@ -91,13 +91,13 @@ X (101 × 6) ──► ColumnTransformer (fit chỉ trên train fold)
 > **Lưu ý kỹ thuật:**
 > * Giá trị thiếu duy nhất ở cột `Age` (dòng chỉ số 43, nhãn `No`) không được điền trước khi chia fold, nhằm loại bỏ hoàn toàn nguy cơ rò rỉ thống kê từ tập kiểm định; việc điền median do `SimpleImputer` thực hiện bên trong Pipeline (`notebooks/03_pipeline_leakage_check.ipynb`, các kiểm tra C1–C10 đều PASS).
 > * Tham số `handle_unknown="ignore"` đảm bảo mô hình xử lý an toàn các hạng mục hiếm của `What is your course?` (48 giá trị duy nhất, trong đó 38 ngành chỉ xuất hiện 1 lần) khi gặp ở tập kiểm định. Số cột sau one-hot vì vậy thay đổi theo từng fold.
-> * `Your current year of Study` và `What is your CGPA?` hiện được mã hóa One-Hot như biến phân loại; mã hóa thứ tự (ordinal) mà EDA §5 khuyến nghị được ghi nhận là hướng phát triển, chưa nằm trong thiết kế này.
+> * `Your current year of Study` và `What is your CGPA?` được mã hóa One-Hot trong cấu hình chính (E0). Mã hóa thứ tự (ordinal) mà EDA §5 khuyến nghị **đã được triển khai thành thí nghiệm S4** (`OrdinalEncoder` với thứ tự khai báo tường minh trong `src/config.py`); kết quả cho thấy ordinal không cải thiện F1/Recall trên mẫu này, nên One-Hot vẫn là cấu hình chính.
 
 ---
 
-### 2.2 Hệ thống các kịch bản thực nghiệm (E0–E2 và S1–S3)
+### 2.2 Hệ thống các kịch bản thực nghiệm (E0–E2 và S1–S6)
 
-Thực nghiệm được thiết kế gồm **7 thí nghiệm**: **3 thí nghiệm cốt lõi (E0–E2)** và **4 thí nghiệm phụ/phân tích độ nhạy (S1a, S1b, S2, S3)**. Mọi thí nghiệm **trừ E2** dùng chung bộ 5 folds (`StratifiedKFold(5, shuffle=True, seed=42)`) để đảm bảo tính so sánh nhất quán; E2 tự chia lại 50 folds. Siêu tham số được chốt trước khi chạy và không thay đổi sau khi thấy kết quả.
+Thực nghiệm được thiết kế gồm **10 thí nghiệm**: **3 thí nghiệm cốt lõi (E0–E2)** và **7 thí nghiệm phụ/phân tích độ nhạy (S1a, S1b, S2, S3, S4, S5, S6)**. Mọi thí nghiệm **trừ E2** dùng chung bộ 5 folds (`StratifiedKFold(5, shuffle=True, seed=42)`) để đảm bảo tính so sánh nhất quán; E2 tự chia lại 50 folds. Siêu tham số được chốt trước khi chạy và không thay đổi sau khi thấy kết quả.
 
 | Mã thí nghiệm | Cấu hình thực nghiệm | Vai trò / Mục tiêu kiểm chứng |
 | :--- | :--- | :--- |
@@ -108,6 +108,9 @@ Thực nghiệm được thiết kế gồm **7 thí nghiệm**: **3 thí nghi�
 | **S1b_course_min_freq5** | Cấu hình E0 với `OneHotEncoder(min_frequency=5)` áp dụng cho cột `Course`. | **Độ nhạy:** Giảm chiều `Course`; hạng mục có tần suất $< 5$ được gộp tự động thành nhóm hiếm bên trong từng train fold. |
 | **S2_class_weight_balanced** | Cấu hình E0 bổ sung `class_weight='balanced'`. | **Độ nhạy:** Bù trọng số cho lớp thiểu số `Yes`, kiểm tra khả năng cải thiện `Recall(Yes)`. |
 | **S3_plus_anxiety_panic** | Cấu hình E0 đưa thêm 2 biến `Anxiety` và `Panic attack` vào tập đặc trưng. | **Phụ — khác khung nghiên cứu chính:** Đối chứng mức chồng lấn khái niệm đồng diễn; không so sánh trực tiếp với E0. |
+| **S4_ordinal_year_cgpa** | Cấu hình E0 nhưng `Your current year of Study` và `What is your CGPA?` dùng `OrdinalEncoder` với thứ tự khai báo tường minh (`year 1<2<3<4`; 5 mức CGPA). | **Độ nhạy:** Kiểm tra xem việc giữ cấu trúc thứ tự và giảm số chiều One-Hot có cải thiện F1/Recall trên mẫu nhỏ hay không. |
+| **S5_course_normalized** | Cấu hình E0 nhưng `Course` được ánh xạ qua từ điển chuẩn hóa có kiểm chứng (chỉ gộp biến thể viết hoa/thường và lỗi viết tắt hiển nhiên) trước khi One-Hot. | **Độ nhạy:** Đo đóng góp của việc làm sạch chính tả; đối chiếu với S1b. |
+| **S6_threshold_tuning** | Với mỗi (mô hình, outer fold): chọn ngưỡng trên inner-CV 3-fold của tập train (tối đa F2), rồi áp lên outer test. Báo cáo thêm hai chiến lược ngưỡng theo Recall mục tiêu (≥ 0.70; ≥ 0.80). | **Phục vụ RQ3:** Đo đánh đổi Precision–Recall khi ưu tiên Recall lớp `Yes`, không rò rỉ vì ngưỡng không bao giờ chọn trên tập test. |
 
 > **Quy tắc:** Không bao giờ thay kết quả chính (E0) bằng một cấu hình phụ cho điểm cao hơn.
 >
@@ -131,5 +134,5 @@ Thực nghiệm được thiết kế gồm **7 thí nghiệm**: **3 thí nghi�
    * Phân tích **bắt buộc** trên `Marital status`: đối chiếu quy tắc cơ sở "đoán `Yes` nếu `Marital status = Yes`" (chỉ để tham chiếu, không phải mô hình ML; trên toàn mẫu `Precision = 1.000`, `Recall = 0.457`).
    * Phân tích các ca âm tính giả (FN) và dương tính giả (FP) của từng mô hình.
    * Tỷ lệ sai theo nhóm: `Marital status`, `CGPA`, năm học, giới tính và nhóm tuổi (18–19, 20–22, 23–24); các nhóm có $n < 10$ rất bất ổn nên không đưa ra kết luận.
-   * Các dòng bị mọi mô hình dự đoán sai, đối chiếu với 5 dòng gần trùng vector đặc trưng để xem nhãn có thể mâu thuẫn giữa các dòng giống nhau.
+   * Các dòng bị mọi mô hình dự đoán sai, đối chiếu với 5 nhóm dòng (10 dòng) trùng vector đặc trưng — trong đó 2/5 nhóm có nhãn mâu thuẫn — để xem nhãn có thể mâu thuẫn giữa các dòng giống nhau.
 3. **Tầm quan trọng đặc trưng:** Sử dụng **Permutation Importance** trên test fold (coi `Course` là một cột nguyên) thay vì impurity importance của Random Forest để tránh thiên lệch đối với biến có nhiều hạng mục như `Course`. Hệ số LR và cây DT (fit trên toàn bộ dữ liệu) chỉ mang tính minh họa. Mọi nhận xét về đặc trưng không được diễn giải theo nghĩa nhân quả.

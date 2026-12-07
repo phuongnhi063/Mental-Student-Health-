@@ -385,7 +385,7 @@ mô hình — thêm một lý do để không tuyên bố "mô hình tốt nhấ
 
 - **Cỡ mẫu:** n=101, chỉ ~7 ca Yes mỗi fold → ước lượng metric rất bất ổn.
 - **Nhãn tự khai báo:** không phải chẩn đoán lâm sàng.
-- **5 dòng gần trùng vector feature:** nhãn có thể mâu thuẫn, gây khó khăn cho mô hình.
+- **5 nhóm dòng gần trùng vector feature** (10 dòng, 2/5 nhóm có nhãn mâu thuẫn): đặt trần hiệu năng, gây khó khăn cho mô hình.
 - **Course:** 48 giá trị, 38 chỉ xuất hiện 1 lần → số chiều one-hot thay đổi theo fold.
 - **Marital status:** feature quá mạnh trong mẫu này; kết quả có thể không tổng quát.
 
@@ -582,4 +582,20 @@ năm 2: 7, năm 3: 7, năm 4: 1) và **cả hai giới** (nữ 13, nam 3). Tất
 
 ## Tài liệu tham khảo
 
-*(TV2 bổ sung)*
+\[1\] Geasela, Y. M., Bernanda, D. Y., Andry, J. F., Jusuf, C. K., Winata, S., Lydia, & Everlin, S. (2024). *Analysis of Student Mental Health Dataset Using Mining Techniques*. Journal of Computer Science, 20(1), 121–128. https://thescipub.com/abstract/jcssp.2024.121.128
+
+\[2\] Dodake, S., & Sudake, J. (2025). *Machine Learning-Based Analysis of Student Mental Health: From Clustering Profiles to Depression Risk Prediction*. International Journal of Engineering Development and Research, 13(4), 453–455. https://rjwave.org/ijedr/papers/IJEDR2504183.pdf
+
+\[3\] Hasan, F., Khatun, R., Salman, M., Sayed, M. A., Chandra, A., Islam, M. S., & Kabir, M. P. (2024). *Predicting Student Mental Health Using Machine Learning Approaches*. Journal of Electrical Systems, 20(3), 9037–9046. https://journal.esrgroups.org/jes/article/download/8369/5634/15230
+
+\[4\] Kakkerla, P. (2025). *Predicting Mental Health Issues in College Students Using Machine Learning* \[Preprint, chưa bình duyệt\]. Preprints.org. https://doi.org/10.20944/preprints202512.0023.v1
+
+\[5\] Drira, M., Ben Hassine, S., Zhang, M., & Smith, S. (2024). *Machine Learning Methods in Student Mental Health Research: An Ethics-Centered Systematic Literature Review*. Applied Sciences, 14(24), 11738. https://doi.org/10.3390/app142411738
+
+\[6\] Shariful07. (2020). *Student Mental Health* \[Data set\]. Kaggle. https://www.kaggle.com/datasets/shariful07/student-mental-health
+
+\[7\] Pedregosa, F. và cs. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html
+
+\[8\] scikit-learn. Tài liệu *LogisticRegression*, *SVC*, *OneHotEncoder* và *OrdinalEncoder*: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html ; https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC ; https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html ; https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OrdinalEncoder.html
+
+\[9\] Nhóm nghiên cứu. report/EDA.md, report/literature_review_methodology.md, report/theory_and_experimental_design.md, notebooks/03_pipeline_leakage_check.ipynb, notebooks/06_statistical_analysis.ipynb.

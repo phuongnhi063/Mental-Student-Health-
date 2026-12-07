@@ -36,8 +36,13 @@ results/
     ├── tables/   # CSV kết quả (do train.py sinh ra)
     └── figures/  # Hình (11 hình PNG)
 report/
-├── EDA.md                      # TV1
-└── experimental_results.md     # TV3
+├── EDA.md                        # TV1 — Phân tích khám phá dữ liệu
+├── literature_review_methodology.md      # TV2 — Tổng quan tài liệu & phương pháp
+├── theory_and_experimental_design.md     # TV2 — Cơ sở lý thuyết & thiết kế thực nghiệm
+├── experimental_results.md       # TV3 — Kết quả thực nghiệm
+└── final_report.md               # Báo cáo tổng hợp (ghép 4 file trên)
+tools/
+└── build_final_report.py         # Sinh report/final_report.md từ 4 báo cáo thành phần
 dataset_info.md                 # TV1
 requirements.txt
 ```
@@ -99,18 +104,27 @@ python src/inference.py        # chỉ demo dự đoán một hồ sơ
 # 1. Chạy tất cả thí nghiệm
 python src/train.py --experiments all
 
-# 2. Kiểm tra chống rò rỉ (C1–C10)
+# 2. Kiểm tra dữ liệu nguyên trạng (không sửa file gốc)
+python -m nbconvert --to notebook --execute --inplace notebooks/01_data_inspection.ipynb
+
+# 3. Phân tích khám phá dữ liệu (EDA) — sinh results/figures/ và results/tables/
+python -m nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
+
+# 4. Kiểm tra chống rò rỉ (C1–C10)
 python -m nbconvert --to notebook --execute --inplace notebooks/03_pipeline_leakage_check.ipynb
 
-# 3. Sinh hình và bảng so sánh
+# 5. Sinh hình và bảng so sánh
 python -m nbconvert --to notebook --execute --inplace notebooks/04_model_comparison.ipynb
 
-# 4. Phân tích sai số
+# 6. Phân tích sai số
 python -m nbconvert --to notebook --execute --inplace notebooks/05_error_analysis.ipynb
 
-# 5. Thống kê bổ sung (Table 1, Fisher, Cramér's V) + hình minh họa
+# 7. Thống kê bổ sung (Table 1, Fisher, Cramér's V) + hình minh họa
 python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_analysis.ipynb
 ```
+
+> Thứ tự có ý nghĩa phụ thuộc: notebook `04`–`06` đọc CSV do `train.py` sinh ra ở bước 1;
+> notebook `06` dùng lại hình/bảng của `02` và `04`.
 
 ### Kết quả nằm ở đâu
 
@@ -127,13 +141,14 @@ python -m nbconvert --to notebook --execute --inplace notebooks/06_statistical_a
 | `results/ml/tables/threshold_chosen.csv` | S6 — ngưỡng chọn trên inner-CV mỗi fold |
 | `results/ml/tables/threshold_curves_lr_svm.csv` | Đường cong Precision/Recall/F1/F2 theo ngưỡng |
 | `results/ml/tables/run_config.json` | Cấu hình chạy, phiên bản thư viện |
+| `results/ml/figures/01_*.png` … `11_*.png` | 11 hình PNG (gồm `10_decision_tree.png`, `11_threshold_curves.png`) |
+| `results/figures/01_*.png` … `17_*.png` | 14 hình EDA + thống kê (TV1) |
+| `report/experimental_results.md` | Báo cáo thực nghiệm đầy đủ |
 
 Bảng thống kê TV1 (`results/tables/`): `table1_baseline_characteristics.csv`,
 `association_tests.csv`, `age_normality_mwu.csv`, `cramers_v_matrix.csv`,
 `crosstab_depression_treatment.csv`, `duplicate_feature_groups.csv`,
 `course_normalization_log.csv`, `course_long_tail.csv`.
-| `results/ml/figures/01_*.png` … `09_*.png` | 9 hình PNG |
-| `report/experimental_results.md` | Báo cáo thực nghiệm đầy đủ |
 
 ### Kết quả chính (E0 — 5-Fold CV)
 
@@ -162,4 +177,11 @@ Xem `dataset_info.md` và `report/EDA.md`.
 
 ## Phần Literature & Methodology (TV2)
 
-*(TV2 bổ sung)*
+- [`report/literature_review_methodology.md`](report/literature_review_methodology.md) — Tổng quan tài liệu, so sánh phương pháp, cơ sở lý thuyết các thuật toán và hệ thống thí nghiệm.
+- [`report/theory_and_experimental_design.md`](report/theory_and_experimental_design.md) — Cơ sở lý thuyết, thiết kế pipeline và 10 kịch bản thực nghiệm (E0–E2, S1–S6).
+
+## Báo cáo tổng hợp
+
+[`report/final_report.md`](report/final_report.md) ghép 4 báo cáo thành một tài liệu duy nhất theo mạch:
+Đặt vấn đề & Phạm vi → Tổng quan tài liệu → Dữ liệu & EDA → Phương pháp & Thiết kế thực nghiệm →
+Kết quả & Phân tích sai số → Thảo luận RQ1–RQ4 & Hạn chế → Tài liệu tham khảo.

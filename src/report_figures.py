@@ -35,10 +35,16 @@ TARGET_PALETTE = {"No": "#4C72B0", "Yes": "#C44E52"}
 
 
 def _save(fig: plt.Figure, out_dir: Path, filename: str) -> Path:
-    """Lưu hình PNG dpi=300."""
+    """Lưu hình PNG dpi=300 và hiển thị inline nếu đang chạy trong notebook."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / filename
     fig.savefig(path, dpi=300, bbox_inches="tight")
+    try:  # hiển thị inline khi chạy trong Jupyter
+        from IPython.display import display
+
+        display(fig)
+    except Exception:  # pragma: no cover - môi trường không có IPython
+        pass
     plt.close(fig)
     print(f"  [Hình] {path}")
     return path
